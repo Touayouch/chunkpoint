@@ -37,6 +37,11 @@ MINORS = re.compile(
 COMMON = {
     "en": {"sex", "sexual", "sexually", "sexuality", "rape", "domination", "butt"},
     "fr": {"con", "jouir", "gueule"},
+    "de": {"vögeln", "nackt"},
+    "es": {"sexo", "asesinato", "drogas", "orina", "infierno"},
+    "it": {"regina", "spagnola", "pesce", "pompa", "montare", "battere"},
+    "pt": {"comer", "pinto", "aranha", "mama", "inferno", "amador"},
+    "nl": {"beurt", "del", "pot", "hol", "bekken", "paal", "naakt"},
     "ar": {"فرج"},
     "ja": set(
         "女の子 支配 嫌い 奴隷 カント ファンタジー 人種 殺人事件 ディック 噴出 縛り 挿入 "

@@ -114,3 +114,11 @@ def test_adult_filter():
     assert blocked("sex and schoolgirls")
     assert blocked("Clean text.", url="https://example.com/porn/1")
     assert not blocked("History of Essex and Sussex.", url="https://essex.gov.uk/news")
+
+
+def test_zh_variant_markup():
+    line = (
+        "这是一个足够长的段落，用来测试维基百科的字词转换标记-{zh-hans:里基;zh-hant:里奇}-的处理。"
+    )
+    blocks = segment("\n".join([line] * 3), "zh")
+    assert "标记里基的处理" in blocks[0][0]

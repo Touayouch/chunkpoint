@@ -40,6 +40,8 @@ TAIL_SECTIONS = {
 }
 
 BULLETS = ("-", "–", "—", "*", "•", "·", "・", "|")
+# Chinese Wikipedia variant markup, e.g. -{zh-hans:A;zh-hant:B}-
+ZH_VARIANT = re.compile(r"-\{(?:[^{}:;]*:)?([^{};]*)[^{}]*\}-")
 LETTERS = re.compile(r"[^\W\d_]{2}")
 
 
@@ -58,6 +60,8 @@ def segment(text, lang, title=None, web=False):
     A run of one or two short unpunctuated lines followed by text is taken as headings.
     Longer runs are lists: merged into one paragraph, or dropped for web pages.
     """
+    if lang == "zh":
+        text = ZH_VARIANT.sub(r"\1", text)
     lines = [re.sub(r"\s+", " ", line).strip() for line in text.split("\n")]
     lines = [line for line in lines if line]
     if title:
