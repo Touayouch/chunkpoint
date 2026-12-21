@@ -8,6 +8,7 @@ from pathlib import Path
 LANGS = ["en", "fr", "de", "es", "it", "pt", "nl", "ar", "zh", "ja"]
 EXTRA = []  # extra arguments for data.build, e.g. ["--train", "300"]
 OUT = "/kaggle/working/cutpoint-data"
+TIMEOUT = 3.5 * 3600  # per language, 3 rounds must fit in a 12 h session
 CODE = Path("/tmp/code")
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "datasketch"], check=True)
@@ -19,7 +20,11 @@ shutil.copytree(src, CODE / "data", dirs_exist_ok=True)
 def run(lang):
     log = open(f"/kaggle/working/build-{lang}.log", "w")
     cmd = [sys.executable, "-m", "data.build", "--langs", lang, "--out", OUT, *EXTRA]
-    return lang, subprocess.run(cmd, cwd=CODE, stdout=log, stderr=subprocess.STDOUT).returncode
+    try:
+        res = subprocess.run(cmd, cwd=CODE, stdout=log, stderr=subprocess.STDOUT, timeout=TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return lang, "timeout"
+    return lang, res.returncode
 
 
 with Pool(4) as pool:

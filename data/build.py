@@ -9,8 +9,10 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import random
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -168,7 +170,11 @@ def build_lang(lang, args, tok):
         lengths = [
             len(ids) for ids in tok([u.text for u in units], add_special_tokens=False)["input_ids"]
         ]
+        used = 0
         for unit, n in zip(units, lengths, strict=True):
+            used += n
+            if used > args.max_doc_tokens:
+                break
             done = packers[split].add(unit, n, key)
             if done and counts[split] < targets[split]:
                 emit(split, *done)
@@ -192,6 +198,7 @@ def main():
     ap.add_argument("--test", type=int, default=1000)
     ap.add_argument("--min-tokens", type=int, default=512)
     ap.add_argument("--max-tokens", type=int, default=4096)
+    ap.add_argument("--max-doc-tokens", type=int, default=6000)
     ap.add_argument("--wiki-share", type=float, default=0.4)
     ap.add_argument("--aug-prob", type=float, default=0.3)
     ap.add_argument("--tokenizer", default="jhu-clsp/mmBERT-small")
@@ -203,6 +210,10 @@ def main():
     with open(Path(args.out) / "build_stats.jsonl", "a") as f:
         for lang in args.langs:
             f.write(json.dumps({"lang": lang, **build_lang(lang, args, tok)}) + "\n")
+
+    # streaming threads can block a normal interpreter exit
+    sys.stdout.flush()
+    os._exit(0)
 
 
 if __name__ == "__main__":
