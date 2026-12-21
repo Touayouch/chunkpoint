@@ -19,7 +19,7 @@ the original had a paragraph break (level 1) or a section or document break (lev
 | Column | Content |
 |---|---|
 | `id`, `lang` | row id and language code |
-| `text` | 512 to 4096 tokens of text, without line breaks |
+| `text` | about 512 to 4096 tokens of text, without line breaks |
 | `cut_pos`, `cut_level` | character offsets of the breaks and their level |
 | `aug` | `none`, `asr`, `noise` or `drop_headings` |
 | `n_tokens` | length with the mmBERT tokenizer |

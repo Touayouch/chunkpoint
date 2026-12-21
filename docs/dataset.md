@@ -78,7 +78,27 @@ Target size per language: 30,000 train, 500 val, 1,000 test windows.
 
 ## Statistics
 
-To be filled after the full build.
+Full build of 2026-12-21: 315,000 windows, about 520M tokens, 1.3 GB of parquet, built
+from about 603,000 documents. Every language has 30,000 train, 500 val and 1,000 test
+windows. No source document appears in two splits.
+
+Train split (val and test have similar statistics):
+
+| lang | split | windows | tokens (M) | mean tokens | para cuts / 1k tok | section cuts / 1k tok | augmented |
+|---|---|---|---|---|---|---|---|
+| ar | train | 30000 | 49.8 | 1659 | 9.0 | 3.1 | 30% |
+| de | train | 30000 | 49.7 | 1656 | 10.5 | 4.2 | 30% |
+| en | train | 30000 | 49.4 | 1646 | 13.3 | 3.4 | 31% |
+| es | train | 30000 | 49.8 | 1660 | 12.4 | 4.2 | 30% |
+| fr | train | 30000 | 49.8 | 1659 | 11.9 | 4.6 | 30% |
+| it | train | 30000 | 49.2 | 1639 | 10.8 | 3.6 | 30% |
+| ja | train | 30000 | 49.0 | 1635 | 12.9 | 5.1 | 30% |
+| nl | train | 30000 | 49.8 | 1660 | 11.6 | 4.3 | 30% |
+| pt | train | 30000 | 49.4 | 1646 | 12.3 | 3.8 | 30% |
+| zh | train | 30000 | 48.4 | 1614 | 8.5 | 3.7 | 30% |
+
+About 0.2% of windows are slightly over 4096 tokens (4376 at most), because noise is added
+after packing. Training truncates them.
 
 ## Tools
 
