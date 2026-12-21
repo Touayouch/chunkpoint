@@ -23,6 +23,7 @@ from datasketch import MinHash, MinHashLSH
 from transformers import AutoTokenizer
 
 from .augment import AUGMENTATIONS, pick
+from .blocklist import AdultFilter
 from .segment import NO_SPACE_LANGS, segment
 from .windows import Packer, doc_units, render
 
@@ -51,6 +52,7 @@ def stream(name, config, seed):
 
 def documents(lang, seed, wiki_share, stats):
     rng = random.Random(seed)
+    is_adult = AdultFilter.load(lang)
     wiki = stream(WIKI[0], WIKI[1].format(lang=lang), seed)
     web = stream(*WEB[lang], seed)
     while True:
@@ -61,6 +63,9 @@ def documents(lang, seed, wiki_share, stats):
             src, row = "web", next(web)
             blocks = segment(row["text"], lang, web=True)
         stats[f"{src}_seen"] += 1
+        if blocks and is_adult(row["text"], row["url"] if src == "web" else ""):
+            stats[f"{src}_adult"] += 1
+            continue
         if blocks:
             yield f"{src}:{row['id']}", row["text"], blocks
 
@@ -131,7 +136,7 @@ def build_lang(lang, args, tok):
     packers = {s: Packer(budget) for s in SPLITS}
     writers = {s: ShardWriter(args.out, s, lang) for s in SPLITS}
     counts = dict.fromkeys(SPLITS, 0)
-    stats = {"wiki_seen": 0, "web_seen": 0, "docs": 0, "dupes": 0}
+    stats = {"wiki_seen": 0, "web_seen": 0, "wiki_adult": 0, "web_adult": 0, "docs": 0, "dupes": 0}
     dedup = Dedup(lang)
     t0 = time.time()
 

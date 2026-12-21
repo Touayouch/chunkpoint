@@ -1,6 +1,7 @@
 import random
 
 from data.augment import asr, drop_headings, noise, strip_punct
+from data.blocklist import AdultFilter
 from data.labels import IGNORE, token_labels
 from data.segment import segment
 from data.windows import PARAGRAPH, SECTION, Packer, Unit, doc_units, render
@@ -99,3 +100,17 @@ def test_token_labels():
 def test_token_labels_cut_inside_token():
     offsets = [(0, 2), (2, 5)]
     assert token_labels(offsets, [3], [PARAGRAPH]) == [0, PARAGRAPH]
+
+
+def test_bullets_are_not_headings():
+    text = "\n".join([PARA, "- A bullet that is long enough", PARA, PARA])
+    assert not any(heading for _, heading in segment(text, "en"))
+
+
+def test_adult_filter():
+    blocked = AdultFilter(["sex", "foo", "bar", "sm"], "en")
+    assert not blocked("A page about sex education and one foo.")
+    assert blocked("Both foo and bar.")
+    assert blocked("sex and schoolgirls")
+    assert blocked("Clean text.", url="https://example.com/porn/1")
+    assert not blocked("History of Essex and Sussex.", url="https://essex.gov.uk/news")

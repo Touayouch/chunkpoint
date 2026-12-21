@@ -39,6 +39,7 @@ TAIL_SECTIONS = {
     "ja": {"脚注", "参考文献", "関連項目", "外部リンク", "注釈", "出典"},
 }
 
+BULLETS = ("-", "–", "—", "*", "•", "·", "・", "|")
 LETTERS = re.compile(r"[^\W\d_]{2}")
 
 
@@ -46,6 +47,7 @@ def heading_like(line):
     return (
         len(line) <= MAX_HEADING_CHARS
         and not line.endswith(END_PUNCT)
+        and not line.startswith(BULLETS)
         and LETTERS.search(line) is not None
     )
 

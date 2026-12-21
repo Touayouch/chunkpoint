@@ -33,20 +33,24 @@ Code: `data/`. Entry point: `python -m data.build`.
    - Web pages are dropped when less than 80% of their text is in kept paragraphs, when
      more than 30% of their lines are short, or when paragraphs are short on average
      (menus, listings, shop pages).
-2. **Deduplication**: MinHash LSH (5-gram shingles, words or characters for zh/ja,
+2. **Adult content filter** (`data/blocklist.py`), on all sources: a document is dropped on
+   one explicit term or an adult URL, on two different terms of the LDNOOBW word lists
+   (CC-BY 4.0), or on one such term next to a word about minors. Word lists miss things:
+   the filter lowers the risk, it does not remove it.
+3. **Deduplication**: MinHash LSH (5-gram shingles, words or characters for zh/ja,
    threshold 0.8) per language, across sources.
-3. **Split**: each document goes to train, val or test by a hash of its id, so no
+4. **Split**: each document goes to train, val or test by a hash of its id, so no
    document appears in two splits.
-4. **Labels** (`data/windows.py`):
+5. **Labels** (`data/windows.py`):
    - `1` paragraph break between two paragraphs.
    - `2` section break before a heading and between two documents.
    - No break right after a heading: the heading stays with its section.
-5. **Packing**: documents are packed one after another into windows. The window budget is
+6. **Packing**: documents are packed one after another into windows. The window budget is
    drawn log-uniformly between 512 and 4096 tokens (mmBERT tokenizer). Windows end at a
    paragraph boundary. At most 6000 tokens are taken from one document.
-6. **Rendering**: paragraphs are joined with one space, or with nothing for zh and ja (a
+7. **Rendering**: paragraphs are joined with one space, or with nothing for zh and ja (a
    space between paragraphs would give the answer away in scripts without spaces).
-7. **Augmentation** (`data/augment.py`), on 30% of windows:
+8. **Augmentation** (`data/augment.py`), on 30% of windows:
    - `asr` (40%): lowercase, punctuation removed.
    - `noise` (40%): hyphenated words split across a fake line end, double spaces, page
      numbers.
