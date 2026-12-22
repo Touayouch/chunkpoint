@@ -26,8 +26,7 @@ def main():
         repo_id=args.repo,
         repo_type="dataset",
     )
-    # resumable: run again after a network failure
-    api.upload_large_folder(
+    api.upload_folder(
         repo_id=args.repo,
         repo_type="dataset",
         folder_path=args.root,
