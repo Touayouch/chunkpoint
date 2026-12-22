@@ -4,7 +4,8 @@
     accelerate launch --multi_gpu --num_processes 2 -m train.train train/configs/small-1024.yaml
 
 Any config key can be overridden: --set lr=1e-4 --set steps=200
-Training resumes from <output_dir>/last when it exists.
+Training resumes from <output_dir>/last when it exists. With time_limit (minutes), it saves
+and stops before the limit, so a later session can resume.
 """
 
 import argparse
@@ -183,6 +184,7 @@ def main():
     model.train()
     t0, running, micro = time.time(), 0.0, 0
     done_batches = step * cfg["grad_accum"]
+    out_of_time = False
     while step < steps:
         epoch = done_batches // per_epoch
         loader = DataLoader(
@@ -223,10 +225,17 @@ def main():
                 if step % cfg["eval_every"] == 0 or step == steps:
                     row.update(evaluate(model, val_loader, acc, cfg, weights))
                 log(row)
-            if step % cfg["save_every"] == 0 or step == steps:
+            out_of_time = False
+            if cfg.get("time_limit") and step % cfg["log_every"] == 0:
+                late = torch.tensor([time.time() - t0 > 60 * cfg["time_limit"]], device=acc.device)
+                out_of_time = bool(acc.reduce(late.int(), "max").item())
+            if step % cfg["save_every"] == 0 or step == steps or out_of_time:
                 save(acc, out, step, model, tok)
-            if step >= steps:
+            if step >= steps or out_of_time:
                 break
+        if out_of_time:
+            acc.print(f"time limit reached at step {step}")
+            break
 
 
 if __name__ == "__main__":

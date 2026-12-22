@@ -29,3 +29,4 @@ num_workers: 0
 log_every: 5
 eval_every: 25
 save_every: 1000
+time_limit: null

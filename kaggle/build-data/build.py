@@ -13,8 +13,10 @@ CODE = Path("/tmp/code")
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "datasketch"], check=True)
 
-src = next(Path("/kaggle/input").rglob("segment.py")).parent
-shutil.copytree(src, CODE / "data", dirs_exist_ok=True)
+for f in Path("/kaggle/input").rglob("*--*"):
+    dest = CODE / f.name.replace("--", "/")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(f, dest)
 
 
 def run(lang):
