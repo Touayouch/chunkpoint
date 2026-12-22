@@ -79,7 +79,7 @@ def window_starts(n, size, stride):
     return starts
 
 
-def cutpoint(path, window, stride):
+def cutpoint(path, window, stride, threshold=0.5):
     import torch
     from transformers import AutoModelForTokenClassification
 
@@ -97,7 +97,7 @@ def cutpoint(path, window, stride):
             p = 1 - model(input_ids=x).logits[0, 1:-1].float().softmax(-1)[:, 0].cpu()
             end = start + len(p)
             probs[start:end] = torch.maximum(probs[start:end], p)
-        return [offsets[i][1] for i in range(len(ids)) if probs[i] > 0.5]
+        return [offsets[i][1] for i in range(len(ids)) if probs[i] > threshold]
 
     return run
 
@@ -122,7 +122,11 @@ def main():
         "cutpoint": lambda: cutpoint(args.model, args.window, args.stride),
     }
     for name in args.methods:
-        run = builders[name]()
+        if name.startswith("cutpoint@"):
+            th = float(name.split("@")[1])
+            run = cutpoint(args.model, args.window, args.stride, th)
+        else:
+            run = builders[name]()
         for lang in LANGS:
             scorer, t0 = BreakScorer(tol=3), time.time()
             for r in rows[lang]:

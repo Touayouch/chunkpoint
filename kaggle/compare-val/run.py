@@ -4,7 +4,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-METHODS = ["cutpoint", "chonky", "sat-12l@0.1", "sat-12l@0.2"]
+METHODS = [
+    "cutpoint@0.5",
+    "cutpoint@0.6",
+    "cutpoint@0.7",
+    "cutpoint@0.8",
+    "chonky",
+    "sat-12l@0.1",
+    "sat-12l@0.2",
+]
 PER_LANG = 200
 CODE = Path("/tmp/code")
 
