@@ -15,7 +15,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[dev,eval]"
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest
+      - run: pytest --cov=cutpoint --cov-fail-under=80
