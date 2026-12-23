@@ -16,7 +16,6 @@ import json
 from pathlib import Path
 
 import pyarrow.parquet as pq
-import torch
 from huggingface_hub import hf_hub_download
 from transformers import AutoModel, AutoTokenizer
 
@@ -97,15 +96,17 @@ def pack(text, cuts, offsets, max_tokens):
 
 class Embedder:
     def __init__(self, name="intfloat/multilingual-e5-small"):
+        import torch
+
+        self.torch = torch
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         self.tok = AutoTokenizer.from_pretrained(name)
         self.model = AutoModel.from_pretrained(name).eval().to(self.dev)
         if self.dev == "cuda":
             self.model.half()
 
-    @torch.no_grad()
     def __call__(self, texts, prefix, batch=64):
-        out = []
+        torch, out = self.torch, []
         for i in range(0, len(texts), batch):
             enc = self.tok(
                 [prefix + t for t in texts[i : i + batch]],
@@ -114,7 +115,8 @@ class Embedder:
                 max_length=512,
                 return_tensors="pt",
             ).to(self.dev)
-            h = self.model(**enc).last_hidden_state.float()
+            with torch.no_grad():
+                h = self.model(**enc).last_hidden_state.float()
             mask = enc["attention_mask"].unsqueeze(-1).float()
             v = (h * mask).sum(1) / mask.sum(1)
             out.append(torch.nn.functional.normalize(v, dim=-1).cpu())
