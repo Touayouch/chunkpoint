@@ -32,7 +32,9 @@ Windows are 512 to 4,096 mmBERT tokens long and may hold several documents.
 | legal | EU legal acts from EUR-Lex-Sum (CC-BY 4.0) | en fr de es it pt nl | lines of the official text |
 | markdown | MDN Web Docs pages (CC-BY-SA 2.5), markup kept | en fr es pt ja zh | blank lines, headings |
 
-Up to 300 windows per language for test and 200 for the other sets.
+Up to 300 windows per language for test and 200 for the other sets. Wikinews is small in
+some languages, so news and transcript have fewer windows there (it 153, zh 157, ja 71,
+nl 49, ar 12).
 
 ## Metrics
 
@@ -46,7 +48,8 @@ Up to 300 windows per language for test and 200 for the other sets.
   with 300 test windows per language added as distractors. Breaks are packed into
   chunks of at most 128, 256 or 512 tokens, the same rule for every method.
   Chunks are embedded with `intfloat/multilingual-e5-small`. A question is answered when
-  a top-k chunk contains the whole answer span. `gold` uses the real paragraph breaks.
+  a top-k chunk contains the whole answer span (recall@1, @5, @10). `gold` uses the real
+  paragraph breaks.
 - **Speed**: milliseconds per 1,000 tokens, measured on the benchmark itself.
 
 ## Methods

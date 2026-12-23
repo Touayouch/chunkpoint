@@ -143,9 +143,10 @@ def rag_tables(rows):
         )
 
     order = sorted(methods, key=lambda k: -(get(k, sizes[0], "recall@5") or 0))
-    header = ["Method"] + [f"R@{k} ({s})" for s in sizes for k in (5, 10)]
+    header = ["Method"] + [f"R@{k} ({s})" for s in sizes for k in (1, 5, 10)]
     body = [
-        [f"`{k}`", *[fmt(get(k, s, f"recall@{n}")) for s in sizes for n in (5, 10)]] for k in order
+        [f"`{k}`", *[fmt(get(k, s, f"recall@{n}")) for s in sizes for n in (1, 5, 10)]]
+        for k in order
     ]
     out = [
         "### RAG: answer recall by chunk size limit (tokens), mean over languages\n\n"
