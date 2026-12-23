@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 MODEL_KERNEL = "cutpoint-train-small-4096"
-WINDOW, STRIDE = "1024", "512"
+WINDOW, STRIDE = "4096", "2048"
 CODE = Path("/tmp/code")
 OUT = Path("/kaggle/working")
 
