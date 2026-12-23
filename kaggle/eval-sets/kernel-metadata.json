@@ -1,0 +1,13 @@
+{
+  "id": "hassantouayouch/cutpoint-eval-sets",
+  "title": "cutpoint-eval-sets",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": ["hassantouayouch/cutpoint-code"],
+  "kernel_sources": [],
+  "competition_sources": []
+}

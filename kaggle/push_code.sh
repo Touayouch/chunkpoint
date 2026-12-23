@@ -7,7 +7,7 @@ user=$(kaggle config view | awk -F': ' '/username/ {print $2}')
 stage=outputs/kaggle_code
 rm -rf "$stage"
 mkdir -p "$stage"
-for f in data/*.py data/*.md train/*.py train/configs/*.yaml eval/*.py; do
+for f in data/*.py data/*.md train/*.py train/configs/*.yaml eval/*.py eval/*.sh; do
     cp "$f" "$stage/${f//\//--}"
 done
 printf '{"id": "%s/cutpoint-code", "title": "cutpoint-code", "licenses": [{"name": "apache-2.0"}]}\n' \

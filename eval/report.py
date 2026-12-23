@@ -174,6 +174,9 @@ def main():
     parts += rag_tables(read(args.rag))
     tables = "\n\n".join(parts)
 
+    print(tables)
+    if not Path(args.doc).exists():
+        return
     doc = Path(args.doc).read_text()
     new = re.sub(
         r"<!-- tables -->.*<!-- /tables -->",
@@ -182,7 +185,6 @@ def main():
         flags=re.S,
     )
     Path(args.doc).write_text(new)
-    print(tables)
 
 
 if __name__ == "__main__":

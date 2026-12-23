@@ -52,7 +52,17 @@ def window_starts(n, size, stride):
     return starts
 
 
-def cutpoint(path, threshold=0.5, window=1024, stride=512):
+_CUTPOINT = {}
+
+
+def _cutpoint_probs(path, window, stride):
+    """A function text -> (offsets, P(break), class probs), cached per text.
+
+    The cache lets several thresholds share one forward pass.
+    """
+    key = (path, window, stride)
+    if key in _CUTPOINT:
+        return _CUTPOINT[key]
     import torch
     from transformers import AutoModelForTokenClassification
 
@@ -60,9 +70,12 @@ def cutpoint(path, threshold=0.5, window=1024, stride=512):
     model = AutoModelForTokenClassification.from_pretrained(path).eval().to(device())
     if device() == "cuda":
         model.half()
+    cache = {}
 
     @torch.no_grad()
-    def run(text):
+    def probs_of(text):
+        if text in cache:
+            return cache[text]
         enc = tok(text, add_special_tokens=False, return_offsets_mapping=True)
         ids, offsets = enc["input_ids"], enc["offset_mapping"]
         best = torch.zeros(len(ids))
@@ -75,9 +88,21 @@ def cutpoint(path, threshold=0.5, window=1024, stride=512):
             better = 1 - p[:, 0] > best[start:end]
             best[start:end] = torch.where(better, 1 - p[:, 0], best[start:end])
             probs[start:end][better] = p[better]
+        cache[text] = (offsets, best, probs)
+        return cache[text]
+
+    _CUTPOINT[key] = probs_of
+    return probs_of
+
+
+def cutpoint(path, threshold=0.5, window=1024, stride=512):
+    probs_of = _cutpoint_probs(path, window, stride)
+
+    def run(text):
+        offsets, best, probs = probs_of(text)
         return [
             (offsets[i][1], 1 if probs[i, 1] >= probs[i, 2] else 2)
-            for i in range(len(ids))
+            for i in range(len(offsets))
             if best[i] > threshold
         ]
 

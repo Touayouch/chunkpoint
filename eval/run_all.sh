@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run the whole benchmark: break detection, RAG, CPU speed, then the report.
+# Run the whole benchmark: threshold choice on val, break detection, RAG, CPU speed,
+# then the report.
 #   bash eval/run_all.sh MODEL_DIR [DATA_DIR] [SETS_DIR] [OUT_DIR]
 set -euo pipefail
 
@@ -7,12 +8,15 @@ MODEL=$1
 DATA=${2:-outputs/full/cutpoint-data}
 SETS=${3:-outputs/eval-sets}
 OUT=${4:-outputs}
-CUTPOINT=${CUTPOINT:-cutpoint@0.8}
 WINDOW=${WINDOW:-1024}
 STRIDE=${STRIDE:-512}
-
-METHODS=("$CUTPOINT" chonky sat-12l@0.2 fine-chunker@0.5 semantic recursive-1000 fixed-256)
 COMMON=(--model "$MODEL" --window "$WINDOW" --stride "$STRIDE")
+
+# thresholds of cutpoint, SaT and fine-chunker are chosen on the validation split
+read -r -a TUNED < <(python -m eval.tune "${COMMON[@]}" --data "$DATA" --out "$OUT/tune_val.jsonl")
+[ "${#TUNED[@]}" -eq 3 ] || { echo "threshold choice failed" >&2; exit 1; }
+METHODS=("${TUNED[@]}" chonky semantic recursive-1000 fixed-256)
+echo "methods: ${METHODS[*]}"
 
 python -m eval.benchmark "${COMMON[@]}" --methods "${METHODS[@]}" \
     --data "$DATA" --sets-dir "$SETS" --out "$OUT/benchmark.jsonl"
