@@ -6,3 +6,4 @@
 | 2026-12-22 | cutpoint-train-small v2 (phase 1, 1 epoch at 1024) | 2.57 | ok, val any F1 0.765 |
 | 2026-12-23 | cutpoint-compare-val v2 (val, 200 windows x 10 langs, 7 methods) | 0.65 | ok |
 | 2026-12-23 | cutpoint-train-small-4096 v1 (phase 2, 3000 steps at 4096) | 2.56 | ok, val any F1 0.769 at 0.5 |
+| 2026-12-24 | cutpoint-benchmark v1 (thresholds on val, 5 sets, RAG, CPU speed) | 5.40 | ok, cutpoint best F1 on every set |

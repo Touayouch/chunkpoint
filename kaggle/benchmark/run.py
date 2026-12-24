@@ -21,6 +21,10 @@ data = next(inputs.rglob("cutpoint-data/test")).parent
 sets = next(inputs.rglob("eval-sets/news")).parent
 model = next(p for p in inputs.rglob("run/model/config.json") if MODEL_KERNEL in str(p)).parent
 print(data, sets, model, flush=True)
+for f in inputs.rglob("*.jsonl"):
+    if "cutpoint-benchmark" in str(f):
+        shutil.copy(f, OUT / f.name)
+        print("resume from", f, flush=True)
 
 env = {**os.environ, "WINDOW": WINDOW, "STRIDE": STRIDE}
 cmd = ["bash", "eval/run_all.sh", str(model), str(data), str(sets), str(OUT)]
