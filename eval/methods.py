@@ -173,11 +173,40 @@ def fine_chunker(threshold=0.5):
     return lambda text: align_cuts(text, [c.content for c in chunker.chunk(text)])
 
 
+def library(path, threshold, window, stride, backend="torch", file=None):
+    """The cutpoint library: cuts at break peaks, before any size limits."""
+    from cutpoint import Splitter
+    from cutpoint.backends import OnnxBackend
+    from cutpoint.core import peaks
+
+    splitter = Splitter(path, backend=backend, threshold=threshold, window=window, stride=stride)
+    if file:
+        splitter.run = OnnxBackend(path, file=file)
+
+    def run(text):
+        offsets, probs = splitter.predict([text])[0]
+        return [
+            (offsets[i][1], 1 if probs[i, 1] >= probs[i, 2] else 2)
+            for i in peaks(1 - probs[:, 0], threshold)
+        ]
+
+    return run
+
+
+LIBRARY = {
+    "lib": ("torch", None),
+    "onnx": ("onnx", "model.onnx"),
+    "int8": ("onnx", "model_int8.onnx"),
+}
+
+
 def build(name, model=None, window=1024, stride=512):
     """Build a method from its name, such as cutpoint@0.8, sat-12l@0.2, fixed-128."""
     base, _, arg = name.partition("@")
     if base == "cutpoint":
         return cutpoint(model, float(arg or 0.5), window, stride)
+    if base in LIBRARY:
+        return library(model, float(arg or 0.5), window, stride, *LIBRARY[base])
     if base == "chonky":
         return chonky()
     if re.fullmatch(r"sat-\d+l", base):

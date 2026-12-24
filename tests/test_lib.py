@@ -270,10 +270,10 @@ def test_onnx_backend_matches_torch(tiny_model):
 
     out = export_onnx(tiny_model, quantize=True)
     assert (out / "model.onnx").exists() and (out / "model_int8.onnx").exists()
-    torch_s = Splitter(str(tiny_model))
-    int8 = Splitter(str(tiny_model), backend="onnx")
-    texts = [" ".join(CORPUS), CORPUS[2]]
-    assert len(int8.split_batch(texts)) == 2
+    torch_s = Splitter(str(tiny_model), window=100)
+    int8 = Splitter(str(tiny_model), backend="onnx", window=100)
+    texts = [" ".join(CORPUS * 2), CORPUS[2], CORPUS[0]]
+    assert len(int8.split_batch(texts)) == len(texts)
     int8.run = OnnxBackend(tiny_model, file="model.onnx", threads=1)
     for (_, a), (_, b) in zip(torch_s.predict(texts), int8.predict(texts), strict=True):
         assert np.allclose(a, b, atol=1e-4)

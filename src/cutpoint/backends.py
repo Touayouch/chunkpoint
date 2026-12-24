@@ -1,12 +1,14 @@
 """Model runners: a batch of token id lists in, class probabilities per token out."""
 
+import json
 from pathlib import Path
 
 import numpy as np
 
 
-def _pad(batch, pad_id):
+def _pad(batch, pad_id, multiple=1):
     n = max(len(x) for x in batch)
+    n += -n % multiple
     ids = np.full((len(batch), n), pad_id, dtype=np.int64)
     mask = np.zeros((len(batch), n), dtype=np.int64)
     for i, x in enumerate(batch):
@@ -61,26 +63,70 @@ class OnnxBackend:
         providers = ["CPUExecutionProvider"]
         self.session = ort.InferenceSession(str(path / "onnx" / file), opts, providers=providers)
         self.inputs = {i.name for i in self.session.get_inputs()}
+        config = json.loads((path / "config.json").read_text())
+        self.multiple = config.get("local_attention", 128) // 2
 
     def __call__(self, batch, pad_id):
-        ids, mask = _pad(batch, pad_id)
+        ids, mask = _pad(batch, pad_id, self.multiple)
         feed = {"input_ids": ids, "attention_mask": mask}
         logits = self.session.run(None, {k: v for k, v in feed.items() if k in self.inputs})[0]
         probs = _softmax(logits.astype(np.float32))
         return [probs[i, : len(x)] for i, x in enumerate(batch)]
 
 
+NEG = -1e9
+
+
+def _blocks(x, size, fill):
+    """[b, h, n, ...] -> [b, h, n // size, 3 * size, ...]: each block with its two neighbours."""
+    import torch
+
+    x = x.reshape(x.shape[0], x.shape[1], -1, size, *x.shape[3:])
+    edge = torch.full_like(x[:, :, :1], fill)
+    return torch.cat([torch.cat([edge, x[:, :, :-1]], 2), x, torch.cat([x[:, :, 1:], edge], 2)], 3)
+
+
+def _export_attention(module, query, key, value, attention_mask, scaling, **kwargs):
+    """Attention for export. attention_mask is an additive key bias [b, 1, 1, n].
+
+    Sliding window layers use blocks of `half window` tokens that see their two neighbour
+    blocks, so cost grows linearly with length. n must be a multiple of the half window.
+    """
+    import torch
+
+    if kwargs.get("sliding_window") is None:
+        w = torch.matmul(query, key.transpose(2, 3)) * scaling + attention_mask
+        out = torch.matmul(w.softmax(-1), value)
+        return out.transpose(1, 2), None
+    size = module.config.sliding_window
+    b, h, _, d = query.shape
+    q = query.reshape(b, h, -1, size, d)
+    k = _blocks(key, size, 0.0)
+    v = _blocks(value, size, 0.0)
+    bias = _blocks(attention_mask.reshape(b, 1, -1, 1), size, NEG).transpose(-1, -2)
+    i = torch.arange(size)[:, None]
+    j = torch.arange(3 * size)[None, :] - size
+    near = torch.where((i - j).abs() <= size, 0.0, NEG)
+    w = torch.matmul(q, k.transpose(-1, -2)) * scaling + bias + near
+    out = torch.matmul(w.softmax(-1), v).reshape(b, h, -1, d)
+    return out.transpose(1, 2), None
+
+
 def export_onnx(path, out=None, quantize=True, opset=17):
     """Write <out>/onnx/model.onnx and, with quantize, the int8 model_int8.onnx.
 
-    out defaults to the model directory.
+    out defaults to the model directory. The graph takes inputs whose length is a
+    multiple of half the local attention window.
     """
     import torch
-    from transformers import AutoModelForTokenClassification
+    from transformers import AttentionInterface, AutoModelForTokenClassification
 
     out = Path(out or path) / "onnx"
     out.mkdir(parents=True, exist_ok=True)
-    model = AutoModelForTokenClassification.from_pretrained(path, attn_implementation="eager")
+    AttentionInterface.register("cutpoint_export", _export_attention)
+    model = AutoModelForTokenClassification.from_pretrained(
+        path, attn_implementation="cutpoint_export"
+    )
     model.eval()
 
     class Wrap(torch.nn.Module):
@@ -89,10 +135,14 @@ def export_onnx(path, out=None, quantize=True, opset=17):
             self.model = model
 
         def forward(self, input_ids, attention_mask):
-            return self.model(input_ids=input_ids, attention_mask=attention_mask).logits
+            bias = (1.0 - attention_mask[:, None, None, :].float()) * NEG
+            masks = {"full_attention": bias, "sliding_attention": bias}
+            return self.model(input_ids=input_ids, attention_mask=masks).logits
 
-    ids = torch.ones((2, 16), dtype=torch.long)
-    mask = torch.ones((2, 16), dtype=torch.long)
+    n = 4 * model.config.sliding_window
+    ids = torch.ones((2, n), dtype=torch.long)
+    mask = torch.ones((2, n), dtype=torch.long)
+    mask[1, n // 2 + 3 :] = 0
     axes = {0: "batch", 1: "tokens"}
     torch.onnx.export(
         Wrap(model),
