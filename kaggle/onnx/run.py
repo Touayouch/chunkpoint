@@ -12,7 +12,8 @@ PER_LANG = "30"
 CODE = Path("/tmp/code")
 OUT = Path("/kaggle/working")
 
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "onnx", "onnxruntime"], check=True)
+pkgs = ["onnx", "onnxruntime"]
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", *pkgs], check=True)
 for f in Path("/kaggle/input").rglob("*--*"):
     dest = CODE / f.name.replace("--", "/")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -25,7 +26,9 @@ shutil.copytree(src, model, dirs_exist_ok=True)
 config = json.loads((model / "config.json").read_text())
 config["cutpoint"] = {"threshold": THRESHOLD, "window": 4096}
 (model / "config.json").write_text(json.dumps(config, indent=2))
-print(data, model, os.cpu_count(), flush=True)
+flags = Path("/proc/cpuinfo").read_text().split("flags", 1)[1].split("\n", 1)[0].split()
+simd = [f for f in flags if f == "avx2" or "avx512" in f or "vnni" in f]
+print(data, model, os.cpu_count(), simd, flush=True)
 
 env = {**os.environ, "PYTHONPATH": f"{CODE / 'src'}:{CODE}"}
 
@@ -34,12 +37,11 @@ def run(*args):
     subprocess.run([sys.executable, *args], cwd=CODE, env=env, check=True)
 
 
+assert "/mlp/Wo/" in (CODE / "src/cutpoint/backends.py").read_text(), "old code"
 export = "import sys; from cutpoint.backends import export_onnx; export_onnx(sys.argv[1])"
 run("-c", export, str(model))
-methods = [f"{m}@{THRESHOLD}" for m in ("int8", "onnx", "lib")]
-for window in (4096, 1024):
-    run(
-        "-m", "eval.benchmark", "--methods", *methods, "--model", str(model),
-        "--window", str(window), "--stride", str(window // 2), "--data", str(data),
-        "--sets", "test", "--per-lang", PER_LANG, "--out", str(OUT / f"onnx_{window}.jsonl"),
-    )  # fmt: skip
+run(
+    "-m", "eval.benchmark", "--methods", f"int8@{THRESHOLD}", f"lib@{THRESHOLD}",
+    "--model", str(model), "--window", "4096", "--stride", "2048", "--data", str(data),
+    "--sets", "test", "--per-lang", PER_LANG, "--out", str(OUT / "onnx_4096.jsonl"),
+)  # fmt: skip
