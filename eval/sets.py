@@ -1,4 +1,4 @@
-"""Build out-of-domain evaluation sets in the same window format as cutpoint-data.
+"""Build out-of-domain evaluation sets in the same window format as chunkpoint-data.
 
     python -m eval.sets --out outputs/eval-sets --per-lang 200
 

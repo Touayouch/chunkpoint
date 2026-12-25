@@ -1,6 +1,6 @@
 # Tiny CPU run to check that the loss goes down.
 model: jhu-clsp/mmBERT-small
-data: outputs/full/cutpoint-data
+data: outputs/full/chunkpoint-data
 output_dir: outputs/cpu-smoke
 seed: 0
 max_train: 100

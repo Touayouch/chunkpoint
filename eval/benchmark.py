@@ -1,7 +1,7 @@
 """Score segmentation methods on the test split and the out-of-domain sets.
 
-    python -m eval.benchmark --methods cutpoint@0.8 sat-12l@0.2 chonky \
-        --model outputs/small/model --data outputs/full/cutpoint-data --sets-dir outputs/eval-sets
+    python -m eval.benchmark --methods chunkpoint@0.8 sat-12l@0.2 chonky \
+        --model outputs/small/model --data outputs/full/chunkpoint-data --sets-dir outputs/eval-sets
 
 Cuts are mapped to mmBERT tokens. Metrics: break F1 with a +/-3 token tolerance on any
 break, recall per gold level, F1 per level (methods with levels), Pk and WindowDiff.
@@ -101,10 +101,10 @@ def clean(cuts, size):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--methods", nargs="+", required=True)
-    ap.add_argument("--model", help="cutpoint model directory")
+    ap.add_argument("--model", help="chunkpoint model directory")
     ap.add_argument("--window", type=int, default=1024)
     ap.add_argument("--stride", type=int, default=512)
-    ap.add_argument("--data", default="outputs/full/cutpoint-data")
+    ap.add_argument("--data", default="outputs/full/chunkpoint-data")
     ap.add_argument("--sets-dir", default="outputs/eval-sets")
     ap.add_argument("--sets", nargs="+", default=SETS)
     ap.add_argument("--per-lang", type=int, default=300)

@@ -1,4 +1,4 @@
-"""Build the cutpoint dataset.
+"""Build the chunkpoint dataset.
 
     python -m data.build --langs fr ja --out outputs/data
 

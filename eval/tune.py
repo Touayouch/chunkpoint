@@ -13,7 +13,7 @@ import sys
 from collections import defaultdict
 
 CANDIDATES = {
-    "cutpoint": [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95],
+    "chunkpoint": [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95],
     "sat-12l": [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
     "fine-chunker": [0.05, 0.1, 0.2, 0.3, 0.5, 0.7],
 }
@@ -24,7 +24,7 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--window", default="1024")
     ap.add_argument("--stride", default="512")
-    ap.add_argument("--data", default="outputs/full/cutpoint-data")
+    ap.add_argument("--data", default="outputs/full/chunkpoint-data")
     ap.add_argument("--per-lang", default="100")
     ap.add_argument("--out", default="outputs/tune_val.jsonl")
     args = ap.parse_args()

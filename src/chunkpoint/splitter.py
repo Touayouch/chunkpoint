@@ -9,7 +9,7 @@ import numpy as np
 from .clean import clean as clean_text
 from .core import merge_windows, peaks, plan, window_starts
 
-MODELS = {"cutpoint-small": "Hassan-touayouch/cutpoint-small"}
+MODELS = {"chunkpoint-small": "Hassan-touayouch/chunkpoint-small"}
 LEVELS = ("paragraph", "section")
 
 
@@ -48,16 +48,16 @@ def word_ends(text, offsets):
 
 
 class Splitter:
-    """Split text into chunks at the breaks a cutpoint model predicts.
+    """Split text into chunks at the breaks a chunkpoint model predicts.
 
-    model: short name ("cutpoint-small"), Hugging Face repo id or local directory.
+    model: short name ("chunkpoint-small"), Hugging Face repo id or local directory.
     backend: "torch" or "onnx". threshold: break probability needed for a cut,
     read from the model config when not given. window and stride are in tokens.
     """
 
     def __init__(
         self,
-        model="cutpoint-small",
+        model="chunkpoint-small",
         backend="torch",
         threshold=None,
         window=None,
@@ -71,7 +71,7 @@ class Splitter:
         if backend not in ("torch", "onnx"):
             raise ValueError(f"unknown backend: {backend!r}")
         path = resolve(model, backend, revision)
-        config = json.loads((path / "config.json").read_text()).get("cutpoint", {})
+        config = json.loads((path / "config.json").read_text()).get("chunkpoint", {})
         self.threshold = config.get("threshold", 0.5) if threshold is None else threshold
         self.window = window or config.get("window", 4096)
         self.stride = stride or self.window // 2

@@ -23,7 +23,9 @@ model = next(p for p in inputs.rglob("run/model/config.json") if MODEL_KERNEL in
 print(data, sets, model, flush=True)
 for f in inputs.rglob("*.jsonl"):
     if "cutpoint-benchmark" in str(f):
-        shutil.copy(f, OUT / f.name)
+        # the first runs used the old project name
+        lines = f.read_text().replace('"cutpoint@', '"chunkpoint@')
+        (OUT / f.name).write_text(lines)
         print("resume from", f, flush=True)
 
 env = {**os.environ, "WINDOW": WINDOW, "STRIDE": STRIDE}

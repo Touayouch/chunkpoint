@@ -3,10 +3,10 @@ import json
 import numpy as np
 import pytest
 
-from cutpoint import Chunk, Splitter
-from cutpoint.clean import clean, clean_html, clean_markdown
-from cutpoint.core import merge_windows, peaks, plan, window_starts
-from cutpoint.splitter import resolve, word_ends
+from chunkpoint import Chunk, Splitter
+from chunkpoint.clean import clean, clean_html, clean_markdown
+from chunkpoint.core import merge_windows, peaks, plan, window_starts
+from chunkpoint.splitter import resolve, word_ends
 
 CORPUS = [
     "The cat sat on the mat. It was warm! Dogs ran in the park.",
@@ -56,7 +56,7 @@ def tiny_model(tmp_path_factory):
     )
     ModernBertForTokenClassification(config).save_pretrained(path)
     cfg = json.loads((path / "config.json").read_text())
-    cfg["cutpoint"] = {"threshold": 0.5, "window": 32}
+    cfg["chunkpoint"] = {"threshold": 0.5, "window": 32}
     (path / "config.json").write_text(json.dumps(cfg))
     return path
 
@@ -266,7 +266,7 @@ def test_torch_backend_long_text(tiny_model):
 def test_onnx_backend_matches_torch(tiny_model):
     pytest.importorskip("onnxruntime")
     pytest.importorskip("onnx")
-    from cutpoint.backends import OnnxBackend, export_onnx
+    from chunkpoint.backends import OnnxBackend, export_onnx
 
     out = export_onnx(tiny_model, quantize=True)
     assert (out / "model.onnx").exists() and (out / "model_int8.onnx").exists()
@@ -288,9 +288,9 @@ def test_resolve(tiny_model, monkeypatch):
         return str(tiny_model)
 
     monkeypatch.setattr("huggingface_hub.snapshot_download", fake_download)
-    assert resolve("cutpoint-small", backend="onnx") == tiny_model
+    assert resolve("chunkpoint-small", backend="onnx") == tiny_model
     assert (
-        seen["repo"] == "Hassan-touayouch/cutpoint-small"
+        seen["repo"] == "Hassan-touayouch/chunkpoint-small"
         and "onnx/model_int8.onnx" in seen["patterns"]
     )
 
@@ -301,11 +301,11 @@ def test_readme_examples(tiny_model, monkeypatch):
 
     pytest.importorskip("onnxruntime")
     pytest.importorskip("onnx")
-    from cutpoint.backends import export_onnx
+    from chunkpoint.backends import export_onnx
 
     if not (tiny_model / "onnx" / "model_int8.onnx").exists():
         export_onnx(tiny_model)
-    monkeypatch.setattr("cutpoint.splitter.resolve", lambda *a, **k: tiny_model)
+    monkeypatch.setattr("chunkpoint.splitter.resolve", lambda *a, **k: tiny_model)
     readme = (Path(__file__).parents[1] / "README.md").read_text()
     blocks = re.findall(r"```python\n(.*?)```", readme, flags=re.S)
     assert blocks

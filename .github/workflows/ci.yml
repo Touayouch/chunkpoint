@@ -19,4 +19,4 @@ jobs:
       - run: pip install -e ".[dev,eval]"
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest --cov=cutpoint --cov-fail-under=80
+      - run: pytest --cov=chunkpoint --cov-fail-under=80

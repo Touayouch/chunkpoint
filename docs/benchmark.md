@@ -1,7 +1,7 @@
 # Benchmark
 
 How well do chunkers find the places where a text changes paragraph or topic?
-This page compares cutpoint with the main open alternatives on ten languages
+This page compares chunkpoint with the main open alternatives on ten languages
 (en, fr, de, es, it, pt, nl, ar, zh, ja), in domain and out of domain, and in an
 end-to-end retrieval test.
 
@@ -26,7 +26,7 @@ Windows are 512 to 4,096 mmBERT tokens long and may hold several documents.
 
 | Set | Source | Languages | Gold breaks |
 |---|---|---|---|
-| test | cutpoint-data test split (Wikipedia, FineWeb-2, FineWeb-Edu) | 10 | paragraphs, headings, document ends |
+| test | chunkpoint-data test split (Wikipedia, FineWeb-2, FineWeb-Edu) | 10 | paragraphs, headings, document ends |
 | news | Wikinews (CC-BY 2.5) | 10 | paragraphs, article ends |
 | transcript | the news windows, lowercased, punctuation removed | 10 | same as news |
 | legal | EU legal acts from EUR-Lex-Sum (CC-BY 4.0) | en fr de es it pt nl | lines of the official text |
@@ -58,7 +58,7 @@ nl 49, ar 12).
 
 | Name | What it is |
 |---|---|
-| `cutpoint@T` | cutpoint-small, break when P(break) > T, window of 4,096 tokens, stride 2,048 |
+| `chunkpoint@T` | chunkpoint-small, break when P(break) > T, window of 4,096 tokens, stride 2,048 |
 | `chonky` | `mirth/chonky_mmbert_small_multilingual_1` |
 | `sat-12l@T` | wtpsplit SaT 12 layers, paragraph mode, paragraph threshold T |
 | `fine-chunker@T` | `jboksa/modbert-chunker-base` (Polish and English), raw model cuts |
@@ -75,7 +75,7 @@ Thresholds were chosen on the validation split, never on test.
 
 | Method | test | news | transcript | legal | markdown | out-of-domain mean |
 |---|---|---|---|---|---|---|
-| `cutpoint@0.8` | 0.825 | 0.779 | 0.679 | 0.821 | 0.666 | 0.736 |
+| `chunkpoint@0.8` | 0.825 | 0.779 | 0.679 | 0.821 | 0.666 | 0.736 |
 | `sat-12l@0.3` | 0.675 | 0.679 | 0.580 | 0.728 | 0.597 | 0.646 |
 | `fine-chunker@0.3` | 0.456 | 0.490 | 0.081 | 0.578 | 0.468 | 0.405 |
 | `chonky` | 0.443 | 0.441 | 0.244 | 0.666 | 0.397 | 0.437 |
@@ -87,7 +87,7 @@ Thresholds were chosen on the validation split, never on test.
 
 | Method | en | fr | de | es | it | pt | nl | ar | zh | ja |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `cutpoint@0.8` | 0.802 | 0.862 | 0.806 | 0.833 | 0.822 | 0.822 | 0.787 | 0.859 | 0.831 | 0.823 |
+| `chunkpoint@0.8` | 0.802 | 0.862 | 0.806 | 0.833 | 0.822 | 0.822 | 0.787 | 0.859 | 0.831 | 0.823 |
 | `sat-12l@0.3` | 0.694 | 0.693 | 0.642 | 0.693 | 0.714 | 0.693 | 0.660 | 0.743 | 0.551 | 0.666 |
 | `fine-chunker@0.3` | 0.505 | 0.524 | 0.412 | 0.495 | 0.430 | 0.507 | 0.448 | 0.488 | 0.392 | 0.360 |
 | `chonky` | 0.588 | 0.495 | 0.507 | 0.554 | 0.550 | 0.561 | 0.541 | 0.488 | 0.067 | 0.075 |
@@ -99,7 +99,7 @@ Thresholds were chosen on the validation split, never on test.
 
 | Method | Pk test | WD test | Pk out-of-domain | WD out-of-domain |
 |---|---|---|---|---|
-| `cutpoint@0.8` | 0.139 | 0.163 | 0.204 | 0.247 |
+| `chunkpoint@0.8` | 0.139 | 0.163 | 0.204 | 0.247 |
 | `sat-12l@0.3` | 0.237 | 0.294 | 0.269 | 0.348 |
 | `fine-chunker@0.3` | 0.364 | 0.429 | 0.371 | 0.429 |
 | `chonky` | 0.298 | 0.357 | 0.308 | 0.377 |
@@ -113,7 +113,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 
 | Method | paragraph recall | section recall | paragraph F1 | section F1 |
 |---|---|---|---|---|
-| `cutpoint@0.8` | 0.757 | 0.960 | 0.752 | 0.884 |
+| `chunkpoint@0.8` | 0.757 | 0.960 | 0.752 | 0.884 |
 | `sat-12l@0.3` | 0.632 | 0.836 | 0.522 | 0.000 |
 | `fine-chunker@0.3` | 0.383 | 0.604 | 0.337 | 0.000 |
 | `chonky` | 0.306 | 0.602 | 0.305 | 0.000 |
@@ -125,7 +125,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 
 | Method | CPU | GPU (T4) |
 |---|---|---|
-| `cutpoint@0.8` | 1069 | 38.4 |
+| `chunkpoint@0.8` | 1069 | 38.4 |
 | `sat-12l@0.3` | 6493 | 103.5 |
 | `fine-chunker@0.3` | 14165 | 415.2 |
 | `chonky` | 1061 | 96.7 |
@@ -139,7 +139,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 |---|---|---|---|---|---|---|---|---|---|
 | `sat-12l@0.3` | 0.777 | 0.929 | 0.948 | 0.793 | 0.934 | 0.951 | 0.758 | 0.909 | 0.931 |
 | `fine-chunker@0.3` | 0.759 | 0.926 | 0.949 | 0.769 | 0.930 | 0.952 | 0.749 | 0.907 | 0.933 |
-| `cutpoint@0.8` | 0.772 | 0.919 | 0.938 | 0.827 | 0.943 | 0.959 | 0.779 | 0.920 | 0.942 |
+| `chunkpoint@0.8` | 0.772 | 0.919 | 0.938 | 0.827 | 0.943 | 0.959 | 0.779 | 0.920 | 0.942 |
 | `gold` | 0.772 | 0.919 | 0.937 | 0.839 | 0.951 | 0.963 | 0.791 | 0.922 | 0.943 |
 | `chonky` | 0.753 | 0.915 | 0.935 | 0.797 | 0.928 | 0.952 | 0.767 | 0.910 | 0.935 |
 | `semantic` | 0.735 | 0.904 | 0.926 | 0.788 | 0.926 | 0.945 | 0.767 | 0.911 | 0.933 |
@@ -152,7 +152,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 |---|---|---|---|---|---|
 | `sat-12l@0.3` | 0.961 | 0.942 | 0.945 | 0.899 | 0.923 |
 | `fine-chunker@0.3` | 0.966 | 0.934 | 0.934 | 0.892 | 0.923 |
-| `cutpoint@0.8` | 0.966 | 0.951 | 0.950 | 0.910 | 0.937 |
+| `chunkpoint@0.8` | 0.966 | 0.951 | 0.950 | 0.910 | 0.937 |
 | `gold` | 0.967 | 0.959 | 0.964 | 0.913 | 0.950 |
 | `chonky` | 0.962 | 0.953 | 0.943 | 0.891 | 0.893 |
 | `semantic` | 0.948 | 0.938 | 0.940 | 0.882 | 0.921 |
@@ -195,4 +195,4 @@ lengths, it is only 1.2x on the CPU without VNNI. The int8 file is 172 MB, the f
   punctuation), on new texts.
 - Wikinews pages may appear in FineWeb-2 crawls, so news is "new source" more than
   "never seen".
-- The RAG test covers five languages, the ones XQuAD shares with cutpoint.
+- The RAG test covers five languages, the ones XQuAD shares with chunkpoint.

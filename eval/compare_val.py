@@ -1,7 +1,7 @@
 """Compare break predictions of several methods on the validation split.
 
     python -m eval.compare_val --methods chonky sat-12l --per-lang 100
-    python -m eval.compare_val --methods cutpoint --model outputs/small-1024/model
+    python -m eval.compare_val --methods chunkpoint --model outputs/small-1024/model
 
 Every method returns character cuts. Cuts are mapped to mmBERT tokens and scored with
 the same +/-3 token F1 as training, on any break (competitors have a single level).
@@ -79,7 +79,7 @@ def window_starts(n, size, stride):
     return starts
 
 
-def cutpoint(path, window, stride, threshold=0.5):
+def chunkpoint(path, window, stride, threshold=0.5):
     import torch
     from transformers import AutoModelForTokenClassification
 
@@ -104,9 +104,9 @@ def cutpoint(path, window, stride, threshold=0.5):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default="outputs/full/cutpoint-data")
+    ap.add_argument("--data", default="outputs/full/chunkpoint-data")
     ap.add_argument("--methods", nargs="+", required=True)
-    ap.add_argument("--model", help="cutpoint model directory")
+    ap.add_argument("--model", help="chunkpoint model directory")
     ap.add_argument("--per-lang", type=int, default=100)
     ap.add_argument("--window", type=int, default=1024)
     ap.add_argument("--stride", type=int, default=512)
@@ -119,12 +119,12 @@ def main():
         "chonky": chonky,
         "sat-12l@0.1": lambda: sat("sat-12l", 0.1),
         "sat-12l@0.2": lambda: sat("sat-12l", 0.2),
-        "cutpoint": lambda: cutpoint(args.model, args.window, args.stride),
+        "chunkpoint": lambda: chunkpoint(args.model, args.window, args.stride),
     }
     for name in args.methods:
-        if name.startswith("cutpoint@"):
+        if name.startswith("chunkpoint@"):
             th = float(name.split("@")[1])
-            run = cutpoint(args.model, args.window, args.stride, th)
+            run = chunkpoint(args.model, args.window, args.stride, th)
         else:
             run = builders[name]()
         for lang in LANGS:

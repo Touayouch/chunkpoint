@@ -1,6 +1,7 @@
-"""Upload a model directory and its card to a Hugging Face repo, private by default.
+r"""Upload a model directory and its card to a Hugging Face repo, private by default.
 
-python hub/push_model.py outputs/release/cutpoint-small hub/cutpoint-small.md <user>/cutpoint-small
+python hub/push_model.py outputs/release/chunkpoint-small \
+    hub/chunkpoint-small.md <user>/chunkpoint-small
 """
 
 import argparse

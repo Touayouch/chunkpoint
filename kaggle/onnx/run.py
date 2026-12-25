@@ -21,10 +21,10 @@ for f in Path("/kaggle/input").rglob("*--*"):
 inputs = Path("/kaggle/input")
 data = next(inputs.rglob("cutpoint-data/test")).parent
 src = next(p for p in inputs.rglob("run/model/config.json") if MODEL_KERNEL in str(p)).parent
-model = OUT / "cutpoint-small"
+model = OUT / "chunkpoint-small"
 shutil.copytree(src, model, dirs_exist_ok=True)
 config = json.loads((model / "config.json").read_text())
-config["cutpoint"] = {"threshold": THRESHOLD, "window": 4096}
+config["chunkpoint"] = {"threshold": THRESHOLD, "window": 4096}
 (model / "config.json").write_text(json.dumps(config, indent=2))
 flags = Path("/proc/cpuinfo").read_text().split("flags", 1)[1].split("\n", 1)[0].split()
 simd = [f for f in flags if f == "avx2" or "avx512" in f or "vnni" in f]
@@ -37,8 +37,8 @@ def run(*args):
     subprocess.run([sys.executable, *args], cwd=CODE, env=env, check=True)
 
 
-assert "/mlp/Wo/" in (CODE / "src/cutpoint/backends.py").read_text(), "old code"
-export = "import sys; from cutpoint.backends import export_onnx; export_onnx(sys.argv[1])"
+assert "/mlp/Wo/" in (CODE / "src/chunkpoint/backends.py").read_text(), "old code"
+export = "import sys; from chunkpoint.backends import export_onnx; export_onnx(sys.argv[1])"
 run("-c", export, str(model))
 run(
     "-m", "eval.benchmark", "--methods", f"int8@{THRESHOLD}", f"lib@{THRESHOLD}",

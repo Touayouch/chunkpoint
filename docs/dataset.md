@@ -1,6 +1,6 @@
 # Dataset
 
-Training data for cutpoint: long texts with all line breaks removed, and the character
+Training data for chunkpoint: long texts with all line breaks removed, and the character
 positions where the original text had a paragraph or section break.
 
 ## Sources

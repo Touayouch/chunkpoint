@@ -175,9 +175,9 @@ def export_onnx(path, out=None, quantize=True, opset=17):
 
     out = Path(out or path) / "onnx"
     out.mkdir(parents=True, exist_ok=True)
-    AttentionInterface.register("cutpoint_export", _export_attention)
+    AttentionInterface.register("chunkpoint_export", _export_attention)
     model = AutoModelForTokenClassification.from_pretrained(
-        path, attn_implementation="cutpoint_export"
+        path, attn_implementation="chunkpoint_export"
     )
     model.eval()
 

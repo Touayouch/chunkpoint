@@ -1,6 +1,6 @@
 """Upload a built dataset to a private Hugging Face dataset repo.
 
-python -m data.push_hub outputs/data <user>/cutpoint-data
+python -m data.push_hub outputs/data <user>/chunkpoint-data
 """
 
 import argparse

@@ -1,1 +1,1 @@
-cutpoint-chunker[onnx]
+chunkpoint[onnx]

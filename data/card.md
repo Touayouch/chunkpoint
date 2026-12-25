@@ -11,7 +11,7 @@ configs:
       - {split: test, path: "test/*.parquet"}
 ---
 
-# cutpoint-data
+# chunkpoint-data
 
 Long texts in 10 languages with all line breaks removed, and the character positions where
 the original had a paragraph break (level 1) or a section or document break (level 2).

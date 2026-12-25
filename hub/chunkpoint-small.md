@@ -7,7 +7,7 @@ library_name: transformers
 tags: [token-classification, chunking, rag, text-segmentation, text-splitting, multilingual, onnx]
 ---
 
-# cutpoint-small
+# chunkpoint-small
 
 Finds where a text can be cut: at the end of a paragraph, or at the end of a section or topic.
 Made to split long documents into chunks for retrieval. It reads the words only, so it works on
@@ -16,18 +16,18 @@ text without line breaks or punctuation.
 ## Usage
 
 ```bash
-pip install cutpoint-chunker
+pip install chunkpoint
 ```
 
 ```python
-from cutpoint import Splitter
+from chunkpoint import Splitter
 
-splitter = Splitter("cutpoint-small")
+splitter = Splitter("chunkpoint-small")
 chunks = splitter.split(text, max_tokens=512, min_tokens=64)
 ```
 
 The library handles long texts, size limits, Markdown and HTML. `backend="onnx"` runs the int8
-model in `onnx/` on CPU. Code: [github.com/Touayouch/cutpoint](https://github.com/Touayouch/cutpoint).
+model in `onnx/` on CPU. Code: [github.com/Touayouch/chunkpoint](https://github.com/Touayouch/chunkpoint).
 
 With `transformers` alone, the model gives one label per token: `none`, `paragraph` (a paragraph
 ends after this token) or `section`. Remove line breaks from the input first, and cut where
@@ -40,7 +40,7 @@ Break F1 with a tolerance of 3 tokens, mean over the 10 languages. Recall@5: ret
 
 | Method | F1, test | F1, out of domain | Recall@5 | GPU ms / 1k tokens |
 |---|---|---|---|---|
-| **cutpoint-small** | **0.825** | **0.736** | **0.943** | 38 |
+| **chunkpoint-small** | **0.825** | **0.736** | **0.943** | 38 |
 | SaT-12l (wtpsplit) | 0.675 | 0.646 | 0.934 | 104 |
 | fine-chunker | 0.456 | 0.405 | 0.930 | 415 |
 | Chonky mmBERT-small | 0.443 | 0.437 | 0.928 | 97 |
@@ -48,7 +48,7 @@ Break F1 with a tolerance of 3 tokens, mean over the 10 languages. Recall@5: ret
 | Fixed, 256 tokens | 0.040 | 0.040 | 0.909 | 6 |
 | Recursive, 1,000 characters | 0.040 | 0.041 | 0.899 | 4 |
 
-F1 of cutpoint-small on the test split, per language:
+F1 of chunkpoint-small on the test split, per language:
 
 | en | fr | de | es | it | pt | nl | ar | zh | ja |
 |---|---|---|---|---|---|---|---|---|---|

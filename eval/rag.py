@@ -1,12 +1,12 @@
 """End-to-end retrieval test of chunking methods on XQuAD.
 
-    python -m eval.rag --methods fixed-256 cutpoint@0.8 sat-12l@0.2 --model outputs/small/model
+    python -m eval.rag --methods fixed-256 chunkpoint@0.8 sat-12l@0.2 --model outputs/small/model
 
 XQuAD keeps the 48 SQuAD articles in order, five paragraphs each, in the same order in
 every language. Each article becomes one document, with paragraphs joined like in the
 training data (no line breaks). A method gives break positions; breaks are packed
 greedily into chunks of at most --max-tokens mmBERT tokens, so every method is compared
-at the same size limit. Windows of the cutpoint test split are added as distractors and
+at the same size limit. Windows of the chunkpoint test split are added as distractors and
 chunked by the same method. All chunks are embedded with multilingual-e5-small. A question
 counts as found when one of the top k chunks contains the whole answer.
 """
@@ -126,11 +126,11 @@ class Embedder:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--methods", nargs="+", required=True)
-    ap.add_argument("--model", help="cutpoint model directory")
+    ap.add_argument("--model", help="chunkpoint model directory")
     ap.add_argument("--window", type=int, default=1024)
     ap.add_argument("--stride", type=int, default=512)
     ap.add_argument("--max-tokens", type=int, nargs="+", default=[128, 256, 512])
-    ap.add_argument("--data", default="outputs/full/cutpoint-data")
+    ap.add_argument("--data", default="outputs/full/chunkpoint-data")
     ap.add_argument("--distractors", type=int, default=300, help="test windows per language")
     ap.add_argument("--langs", nargs="+", default=LANGS)
     ap.add_argument("--out", default="outputs/rag.jsonl")

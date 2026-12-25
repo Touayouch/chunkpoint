@@ -5,14 +5,14 @@
 set -euo pipefail
 
 MODEL=$1
-DATA=${2:-outputs/full/cutpoint-data}
+DATA=${2:-outputs/full/chunkpoint-data}
 SETS=${3:-outputs/eval-sets}
 OUT=${4:-outputs}
 WINDOW=${WINDOW:-1024}
 STRIDE=${STRIDE:-512}
 COMMON=(--model "$MODEL" --window "$WINDOW" --stride "$STRIDE")
 
-# thresholds of cutpoint, SaT and fine-chunker are chosen on the validation split
+# thresholds of chunkpoint, SaT and fine-chunker are chosen on the validation split
 read -r -a TUNED < <(python -m eval.tune "${COMMON[@]}" --data "$DATA" --out "$OUT/tune_val.jsonl")
 [ "${#TUNED[@]}" -eq 3 ] || { echo "threshold choice failed" >&2; exit 1; }
 METHODS=("${TUNED[@]}" chonky semantic recursive-1000 fixed-256)

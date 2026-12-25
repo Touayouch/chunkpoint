@@ -1,14 +1,14 @@
-# Compare cutpoint with Chonky and SaT on the validation split, on GPU.
+# Compare chunkpoint with Chonky and SaT on the validation split, on GPU.
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 METHODS = [
-    "cutpoint@0.5",
-    "cutpoint@0.6",
-    "cutpoint@0.7",
-    "cutpoint@0.8",
+    "chunkpoint@0.5",
+    "chunkpoint@0.6",
+    "chunkpoint@0.7",
+    "chunkpoint@0.8",
     "chonky",
     "sat-12l@0.1",
     "sat-12l@0.2",

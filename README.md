@@ -1,8 +1,8 @@
-# cutpoint
+# chunkpoint
 
 Split long texts where a paragraph or a topic really ends, in 10 languages.
 
-cutpoint is a small token classification model (140M parameters) and a Python library that
+chunkpoint is a small token classification model (140M parameters) and a Python library that
 turns a text into chunks for retrieval. It finds the breaks from the words alone, so it also
 works on text without line breaks or punctuation: PDF extracts, web pages, speech transcripts.
 
@@ -17,18 +17,16 @@ Work in progress: the model is not published yet.
 ## Install
 
 ```bash
-pip install cutpoint-chunker
-pip install "cutpoint-chunker[onnx]"   # for the ONNX Runtime backend
+pip install chunkpoint
+pip install "chunkpoint[onnx]"   # for the ONNX Runtime backend
 ```
-
-The package is installed as `cutpoint-chunker` and imported as `cutpoint`.
 
 ## Usage
 
 ```python
-from cutpoint import Splitter
+from chunkpoint import Splitter
 
-splitter = Splitter("cutpoint-small")
+splitter = Splitter("chunkpoint-small")
 text = (
     "The first lighthouses were fires lit on hills. Later, towers were built to raise the "
     "flame and make it visible from further away. Sourdough bread needs no yeast from a "
@@ -68,7 +66,7 @@ The ONNX backend runs the int8 model on CPU, with the same accuracy (F1 0.830, a
 for PyTorch):
 
 ```python
-splitter = Splitter("cutpoint-small", backend="onnx")
+splitter = Splitter("chunkpoint-small", backend="onnx")
 ```
 
 It is 1.4x to 3.4x faster than PyTorch on inputs of 1,024 and 4,096 tokens. The gain is
@@ -84,7 +82,7 @@ chunks of at most 256 tokens.
 
 | Method | F1, test | F1, out of domain | Recall@5 | GPU ms / 1k tokens |
 |---|---|---|---|---|
-| **cutpoint-small** | **0.825** | **0.736** | **0.943** | 38 |
+| **chunkpoint-small** | **0.825** | **0.736** | **0.943** | 38 |
 | SaT-12l (wtpsplit) | 0.675 | 0.646 | 0.934 | 104 |
 | fine-chunker | 0.456 | 0.405 | 0.930 | 415 |
 | Chonky mmBERT-small | 0.443 | 0.437 | 0.928 | 97 |
@@ -94,7 +92,7 @@ chunks of at most 256 tokens.
 
 The test split comes from the same sources as the training data, so the out-of-domain column is
 the fairer one. With chunks of at most 128 tokens, SaT-12l has the best recall@5 (0.929, against
-0.919 for cutpoint). Method, per-language scores and scripts: [docs/benchmark.md](docs/benchmark.md).
+0.919 for chunkpoint). Method, per-language scores and scripts: [docs/benchmark.md](docs/benchmark.md).
 
 ## Limits
 
@@ -113,11 +111,11 @@ windows. See [docs/dataset.md](docs/dataset.md). The model is fine-tuned from
 ## Citation
 
 ```bibtex
-@software{cutpoint,
+@software{chunkpoint,
   author = {Touayouch, Hassan},
-  title = {cutpoint: multilingual semantic text chunking},
+  title = {chunkpoint: multilingual semantic text chunking},
   year = {2026},
-  url = {https://github.com/Touayouch/cutpoint}
+  url = {https://github.com/Touayouch/chunkpoint}
 }
 ```
 

@@ -52,17 +52,17 @@ def window_starts(n, size, stride):
     return starts
 
 
-_CUTPOINT = {}
+_CHUNKPOINT = {}
 
 
-def _cutpoint_probs(path, window, stride):
+def _chunkpoint_probs(path, window, stride):
     """A function text -> (offsets, P(break), class probs), cached per text.
 
     The cache lets several thresholds share one forward pass.
     """
     key = (path, window, stride)
-    if key in _CUTPOINT:
-        return _CUTPOINT[key]
+    if key in _CHUNKPOINT:
+        return _CHUNKPOINT[key]
     import torch
     from transformers import AutoModelForTokenClassification
 
@@ -91,12 +91,12 @@ def _cutpoint_probs(path, window, stride):
         cache[text] = (offsets, best, probs)
         return cache[text]
 
-    _CUTPOINT[key] = probs_of
+    _CHUNKPOINT[key] = probs_of
     return probs_of
 
 
-def cutpoint(path, threshold=0.5, window=1024, stride=512):
-    probs_of = _cutpoint_probs(path, window, stride)
+def chunkpoint(path, threshold=0.5, window=1024, stride=512):
+    probs_of = _chunkpoint_probs(path, window, stride)
 
     def run(text):
         offsets, best, probs = probs_of(text)
@@ -174,10 +174,10 @@ def fine_chunker(threshold=0.5):
 
 
 def library(path, threshold, window, stride, backend="torch", file=None):
-    """The cutpoint library: cuts at break peaks, before any size limits."""
-    from cutpoint import Splitter
-    from cutpoint.backends import OnnxBackend
-    from cutpoint.core import peaks
+    """The chunkpoint library: cuts at break peaks, before any size limits."""
+    from chunkpoint import Splitter
+    from chunkpoint.backends import OnnxBackend
+    from chunkpoint.core import peaks
 
     splitter = Splitter(path, backend=backend, threshold=threshold, window=window, stride=stride)
     if file:
@@ -201,10 +201,10 @@ LIBRARY = {
 
 
 def build(name, model=None, window=1024, stride=512):
-    """Build a method from its name, such as cutpoint@0.8, sat-12l@0.2, fixed-128."""
+    """Build a method from its name, such as chunkpoint@0.8, sat-12l@0.2, fixed-128."""
     base, _, arg = name.partition("@")
-    if base == "cutpoint":
-        return cutpoint(model, float(arg or 0.5), window, stride)
+    if base == "chunkpoint":
+        return chunkpoint(model, float(arg or 0.5), window, stride)
     if base in LIBRARY:
         return library(model, float(arg or 0.5), window, stride, *LIBRARY[base])
     if base == "chonky":

@@ -6,7 +6,7 @@ import re
 
 import gradio as gr
 
-from cutpoint import Splitter
+from chunkpoint import Splitter
 
 MAX_CHARS = 50_000
 COLORS = ["#cfe8ff", "#d5f5d0", "#ffe9b8", "#f6d3ee"]
@@ -26,7 +26,7 @@ EXAMPLES = [
     "leaves at six",
 ]
 
-splitter = Splitter(os.environ.get("CUTPOINT_MODEL", "cutpoint-small"), backend="onnx")
+splitter = Splitter(os.environ.get("CHUNKPOINT_MODEL", "chunkpoint-small"), backend="onnx")
 
 
 def render(chunks):
@@ -49,9 +49,9 @@ def split(text, level, max_tokens, min_tokens, flatten):
     return f"{len(chunks)} chunks", render(chunks)
 
 
-with gr.Blocks(title="cutpoint") as demo:
+with gr.Blocks(title="chunkpoint") as demo:
     gr.Markdown(
-        "# cutpoint\nSplit a text where a paragraph or a topic ends. English, French, German, "
+        "# chunkpoint\nSplit a text where a paragraph or a topic ends. English, French, German, "
         "Spanish, Italian, Portuguese, Dutch, Arabic, Chinese, Japanese."
     )
     with gr.Row():

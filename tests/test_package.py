@@ -1,5 +1,5 @@
-import cutpoint
+import chunkpoint
 
 
 def test_version():
-    assert cutpoint.__version__
+    assert chunkpoint.__version__

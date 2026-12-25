@@ -8,7 +8,7 @@ from pathlib import Path
 
 from kaggle_secrets import UserSecretsClient
 
-REPO = "Hassan-touayouch/cutpoint-data"
+REPO = "Hassan-touayouch/chunkpoint-data"
 CODE = Path("/tmp/code")
 
 for f in Path("/kaggle/input").rglob("*--*"):

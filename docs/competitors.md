@@ -88,7 +88,7 @@ Limits of this probe:
 6. Integration: Chonkie only accepts English Chonky models by name; LangChain and
    LlamaIndex have no neural splitter.
 
-## Consequences for cutpoint
+## Consequences for chunkpoint
 
 - The bar is SaT-12l in paragraph mode (avg F1 about 0.67 here), not only Chonky
   mmBERT-small (0.51). Both go into the benchmark.
