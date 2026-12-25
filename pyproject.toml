@@ -17,9 +17,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-onnx = ["onnxruntime>=1.17"]
-export = ["onnx>=1.16", "onnxruntime>=1.17"]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "onnx>=1.16", "onnxruntime>=1.17"]
+onnx = ["onnxruntime>=1.22"]
+export = ["onnx>=1.16", "onnxruntime>=1.22"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "onnx>=1.16", "onnxruntime>=1.22"]
 eval = ["pyarrow", "requests", "huggingface_hub", "transformers"]
 
 [tool.hatch.build.targets.wheel]

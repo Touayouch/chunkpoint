@@ -86,6 +86,31 @@ def _blocks(x, size, fill):
     return torch.cat([torch.cat([edge, x[:, :, :-1]], 2), x, torch.cat([x[:, :, 1:], edge], 2)], 3)
 
 
+def _global_attention(q, k, v, bias, h, scale):
+    """Full attention as one onnxruntime operator, which works in cache-sized blocks.
+
+    That operator is slower with a mask input, so the key bias goes in an extra dimension:
+    1 in every query, the bias in the keys.
+    """
+    import torch
+
+    class Attention(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, q, k, v, heads, scale):
+            return v.clone()
+
+        @staticmethod
+        def symbolic(g, q, k, v, heads, scale):
+            name = "com.microsoft::MultiHeadAttention"
+            return g.op(name, q, k, v, num_heads_i=heads, scale_f=scale).setType(v.type())
+
+    b, _, _, d = q.shape
+    k = torch.cat([k, bias.transpose(2, 3).expand(-1, h, -1, -1)], -1)
+    q = torch.cat([q, torch.ones_like(q[..., :1])], -1)
+    q, k, v = (x.transpose(1, 2).flatten(2) for x in (q, k, v))
+    return Attention.apply(q, k, v, h, scale).reshape(b, -1, h, d)
+
+
 def _export_attention(module, query, key, value, attention_mask, scaling, **kwargs):
     """Attention for export. attention_mask is an additive key bias [b, 1, 1, n].
 
@@ -95,9 +120,8 @@ def _export_attention(module, query, key, value, attention_mask, scaling, **kwar
     import torch
 
     if kwargs.get("sliding_window") is None:
-        w = torch.matmul(query, key.transpose(2, 3)) * scaling + attention_mask
-        out = torch.matmul(w.softmax(-1), value)
-        return out.transpose(1, 2), None
+        heads = module.config.num_attention_heads
+        return _global_attention(query, key, value, attention_mask, heads, scaling), None
     size = module.config.sliding_window
     b, h, _, d = query.shape
     q = query.reshape(b, h, -1, size, d)
@@ -110,6 +134,34 @@ def _export_attention(module, query, key, value, attention_mask, scaling, **kwar
     w = torch.matmul(q, k.transpose(-1, -2)) * scaling + bias + near
     out = torch.matmul(w.softmax(-1), v).reshape(b, h, -1, d)
     return out.transpose(1, 2), None
+
+
+def quantize_onnx(src, dst):
+    """Dynamic int8. Weights use 7 bits: with 8, sums overflow on CPUs without VNNI.
+
+    The output layer of each MLP stays in fp32, quantizing it costs 2 to 3 points of F1.
+    """
+    import tempfile
+
+    import onnx
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+
+    graph = onnx.load(str(src), load_external_data=False).graph
+    keep = [n.name for n in graph.node if n.op_type == "MatMul" and "/mlp/Wo/" in n.name]
+    with tempfile.TemporaryDirectory() as tmp:
+        linear = str(Path(tmp) / "linear.onnx")
+        quantize_dynamic(
+            str(src),
+            linear,
+            weight_type=QuantType.QInt8,
+            op_types_to_quantize=["MatMul"],
+            nodes_to_exclude=keep,
+            per_channel=True,
+            reduce_range=True,
+        )
+        quantize_dynamic(
+            linear, str(dst), weight_type=QuantType.QUInt8, op_types_to_quantize=["Gather"]
+        )
 
 
 def export_onnx(path, out=None, quantize=True, opset=17):
@@ -153,11 +205,8 @@ def export_onnx(path, out=None, quantize=True, opset=17):
         dynamic_axes={"input_ids": axes, "attention_mask": axes, "logits": axes},
         opset_version=opset,
         dynamo=False,
+        custom_opsets={"com.microsoft": 1},
     )
     if quantize:
-        from onnxruntime.quantization import QuantType, quantize_dynamic
-
-        quantize_dynamic(
-            str(out / "model.onnx"), str(out / "model_int8.onnx"), weight_type=QuantType.QInt8
-        )
+        quantize_onnx(out / "model.onnx", out / "model_int8.onnx")
     return out
