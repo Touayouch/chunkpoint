@@ -160,6 +160,30 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 | `recursive-1000` | 0.934 | 0.914 | 0.909 | 0.850 | 0.887 |
 <!-- /tables -->
 
+## int8 on CPU
+
+`onnx/model_int8.onnx` against the PyTorch model, 4 threads, threshold 0.8.
+
+F1 on 30 test windows per language, window of 4,096 tokens, on a Kaggle CPU (AVX2, no VNNI):
+
+| Backend | Break F1 | paragraph F1 | section F1 | ms per 1,000 tokens |
+|---|---|---|---|---|
+| PyTorch fp32 | 0.831 | 0.764 | 0.904 | 1425 |
+| ONNX int8 | 0.830 | 0.764 | 0.906 | 1162 |
+
+Time for one input of a fixed length, in ms per 1,000 tokens (best of 3):
+
+| CPU | Length | PyTorch fp32 | ONNX int8 | Speedup |
+|---|---|---|---|---|
+| Kaggle, AVX2 | 1,024 | 1259 | 881 | 1.4x |
+| Kaggle, AVX2 | 4,096 | 2494 | 1345 | 1.9x |
+| Ryzen 5 230, AVX-512 VNNI | 1,024 | 671 | 414 | 1.6x |
+| Ryzen 5 230, AVX-512 VNNI | 4,096 | 1300 | 383 | 3.4x |
+
+The gain depends on the CPU and on text length. On the test windows, which have mixed
+lengths, it is only 1.2x on the CPU without VNNI. The int8 file is 164 MB, the fp32 one 538 MB.
+`kaggle/onnx/run.py` reruns the first table.
+
 ## Limits
 
 - For `sat-12l` and `fine-chunker` the best validation threshold (0.3) was at the edge of
