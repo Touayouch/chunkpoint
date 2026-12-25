@@ -28,7 +28,7 @@ def resolve(model, backend="torch", revision=None):
     from huggingface_hub import snapshot_download
 
     patterns = ["*.json", "*.model", "*.txt"]
-    patterns += ["onnx/*"] if backend == "onnx" else ["*.safetensors"]
+    patterns += ["onnx/model_int8.onnx"] if backend == "onnx" else ["*.safetensors"]
     repo = MODELS.get(model, model)
     return Path(snapshot_download(repo, revision=revision, allow_patterns=patterns))
 

@@ -289,7 +289,10 @@ def test_resolve(tiny_model, monkeypatch):
 
     monkeypatch.setattr("huggingface_hub.snapshot_download", fake_download)
     assert resolve("cutpoint-small", backend="onnx") == tiny_model
-    assert seen["repo"] == "Hassan-touayouch/cutpoint-small" and "onnx/*" in seen["patterns"]
+    assert (
+        seen["repo"] == "Hassan-touayouch/cutpoint-small"
+        and "onnx/model_int8.onnx" in seen["patterns"]
+    )
 
 
 def test_readme_examples(tiny_model, monkeypatch):
