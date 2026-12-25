@@ -181,7 +181,7 @@ Time for one input of a fixed length, in ms per 1,000 tokens (best of 3):
 | Ryzen 5 230, AVX-512 VNNI | 4,096 | 1300 | 383 | 3.4x |
 
 The gain depends on the CPU and on text length. On the test windows, which have mixed
-lengths, it is only 1.2x on the CPU without VNNI. The int8 file is 164 MB, the fp32 one 538 MB.
+lengths, it is only 1.2x on the CPU without VNNI. The int8 file is 172 MB, the fp32 one 564 MB.
 `kaggle/onnx/run.py` reruns the first table.
 
 ## Limits
