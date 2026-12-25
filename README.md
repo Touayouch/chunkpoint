@@ -105,7 +105,8 @@ the fairer one. With chunks of at most 128 tokens, SaT-12l has the best recall@5
 ## Training data
 
 Wikipedia (CC-BY-SA 3.0, GFDL), FineWeb-2 and FineWeb-Edu (ODC-By 1.0), 300,000 training
-windows. See [docs/dataset.md](docs/dataset.md). The model is fine-tuned from
+windows. See [docs/dataset.md](docs/dataset.md). The dataset is not published because some web pages contain personal
+data; the scripts in `data/` rebuild it. The model is fine-tuned from
 [mmBERT-small](https://huggingface.co/jhu-clsp/mmBERT-small) (MIT).
 
 ## Citation

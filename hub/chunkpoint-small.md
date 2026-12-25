@@ -65,7 +65,8 @@ The int8 ONNX model has the same accuracy: F1 0.830 against 0.831 on 300 test wi
 Fine-tuned from [mmBERT-small](https://huggingface.co/jhu-clsp/mmBERT-small) (MIT): one epoch on
 sequences of 1,024 tokens, then 3,000 steps on sequences of up to 4,096 tokens, with a weighted
 cross-entropy loss. Data: 300,000 windows, 30,000 per language, from Wikipedia (CC-BY-SA 3.0,
-GFDL), FineWeb-2 and FineWeb-Edu (ODC-By 1.0). The labels come from the original line breaks and
+GFDL), FineWeb-2 and FineWeb-Edu (ODC-By 1.0). The dataset is not published, because some web
+pages contain personal data; the scripts to rebuild it are in the repository. The labels come from the original line breaks and
 headings. 30% of the windows are altered: no punctuation or case, PDF-like noise, or no headings.
 
 ## Limits

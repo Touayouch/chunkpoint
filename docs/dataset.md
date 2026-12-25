@@ -18,6 +18,22 @@ A released version of the dataset has to keep CC-BY-SA for the Wikipedia part an
 ODC-By attribution for the FineWeb part. Each window lists the source documents it was
 built from (`docs` column).
 
+## Availability
+
+The dataset is not published. It is built from public web pages, and a scan of the 315,000
+windows found personal data in some of them:
+
+| Type | Found |
+|---|---|
+| Email addresses | 8,758, of which 8,595 are `example.com` placeholders set by FineWeb |
+| Phone numbers | up to 5,300 windows (under 2%), false matches included |
+| IBANs with a valid checksum | 134 |
+| Card-like numbers with a valid checksum | 22, mostly ISBNs and other codes |
+| API keys | 0 |
+
+Names and postal addresses were not searched for. The scripts in `data/` rebuild the dataset
+from its public sources.
+
 ## Construction
 
 Code: `data/`. Entry point: `python -m data.build`.
