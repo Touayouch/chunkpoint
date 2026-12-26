@@ -84,15 +84,15 @@ chunks of at most 256 tokens.
 |---|---|---|---|---|
 | **chunkpoint-small** | **0.825** | **0.736** | **0.943** | 38 |
 | SaT-12l (wtpsplit) | 0.675 | 0.646 | 0.934 | 104 |
-| fine-chunker | 0.456 | 0.405 | 0.930 | 415 |
+| fine-chunker | 0.478 | 0.431 | 0.926 | 386 |
 | Chonky mmBERT-small | 0.443 | 0.437 | 0.928 | 97 |
 | Semantic (Chonkie) | 0.319 | 0.277 | 0.926 | 13 |
 | Fixed, 256 tokens | 0.040 | 0.040 | 0.909 | 6 |
 | Recursive, 1,000 characters | 0.040 | 0.041 | 0.899 | 4 |
 
 The test split comes from the same sources as the training data, so the out-of-domain column is
-the fairer one. With chunks of at most 128 tokens, SaT-12l has the best recall@5 (0.929, against
-0.919 for chunkpoint). Method, per-language scores and scripts: [docs/benchmark.md](docs/benchmark.md).
+the fairer one. With chunks of at most 128 tokens, SaT-12l (0.929) and fine-chunker (0.927) have a
+better recall@5 than chunkpoint (0.919). Method, per-language scores and scripts: [docs/benchmark.md](docs/benchmark.md).
 
 ## Limits
 

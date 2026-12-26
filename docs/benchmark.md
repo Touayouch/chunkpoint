@@ -66,7 +66,16 @@ nl 49, ar 12).
 | `recursive-N` | LangChain RecursiveCharacterTextSplitter, N characters |
 | `fixed-N` | a cut every N tokens |
 
-Thresholds were chosen on the validation split, never on test.
+Thresholds were chosen on the validation split (100 windows per language), never on test.
+Mean break F1 on validation for each threshold tried:
+
+| Method | F1 by threshold | Chosen |
+|---|---|---|
+| `chunkpoint` | 0.5: 0.770, 0.6: 0.797, 0.7: 0.814, 0.8: 0.819, 0.85: 0.813, 0.9: 0.792, 0.95: 0.746 | 0.8 |
+| `sat-12l` | 0.05: 0.589, 0.1: 0.631, 0.2: 0.665, 0.3: 0.672, 0.4: 0.656, 0.5: 0.624, 0.6: 0.577 | 0.3 |
+| `fine-chunker` | 0.05: 0.349, 0.1: 0.435, 0.2: 0.468, 0.3: 0.445, 0.5: 0.346, 0.7: 0.194 | 0.2 |
+
+`fine-chunker@0.3` comes from an earlier run and stays in the tables for reference.
 
 ## Results
 
@@ -77,6 +86,7 @@ Thresholds were chosen on the validation split, never on test.
 |---|---|---|---|---|---|---|
 | `chunkpoint@0.8` | 0.825 | 0.779 | 0.679 | 0.821 | 0.666 | 0.736 |
 | `sat-12l@0.3` | 0.675 | 0.679 | 0.580 | 0.728 | 0.597 | 0.646 |
+| `fine-chunker@0.2` | 0.478 | 0.527 | 0.119 | 0.563 | 0.513 | 0.431 |
 | `fine-chunker@0.3` | 0.456 | 0.490 | 0.081 | 0.578 | 0.468 | 0.405 |
 | `chonky` | 0.443 | 0.441 | 0.244 | 0.666 | 0.397 | 0.437 |
 | `semantic` | 0.319 | 0.406 | 0.000 | 0.372 | 0.328 | 0.277 |
@@ -89,6 +99,7 @@ Thresholds were chosen on the validation split, never on test.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `chunkpoint@0.8` | 0.802 | 0.862 | 0.806 | 0.833 | 0.822 | 0.822 | 0.787 | 0.859 | 0.831 | 0.823 |
 | `sat-12l@0.3` | 0.694 | 0.693 | 0.642 | 0.693 | 0.714 | 0.693 | 0.660 | 0.743 | 0.551 | 0.666 |
+| `fine-chunker@0.2` | 0.546 | 0.531 | 0.407 | 0.507 | 0.449 | 0.515 | 0.440 | 0.536 | 0.441 | 0.409 |
 | `fine-chunker@0.3` | 0.505 | 0.524 | 0.412 | 0.495 | 0.430 | 0.507 | 0.448 | 0.488 | 0.392 | 0.360 |
 | `chonky` | 0.588 | 0.495 | 0.507 | 0.554 | 0.550 | 0.561 | 0.541 | 0.488 | 0.067 | 0.075 |
 | `semantic` | 0.300 | 0.344 | 0.245 | 0.348 | 0.328 | 0.335 | 0.286 | 0.374 | 0.323 | 0.309 |
@@ -101,6 +112,7 @@ Thresholds were chosen on the validation split, never on test.
 |---|---|---|---|---|
 | `chunkpoint@0.8` | 0.139 | 0.163 | 0.204 | 0.247 |
 | `sat-12l@0.3` | 0.237 | 0.294 | 0.269 | 0.348 |
+| `fine-chunker@0.2` | 0.378 | 0.472 | 0.373 | 0.457 |
 | `fine-chunker@0.3` | 0.364 | 0.429 | 0.371 | 0.429 |
 | `chonky` | 0.298 | 0.357 | 0.308 | 0.377 |
 | `semantic` | 0.393 | 0.433 | 0.396 | 0.424 |
@@ -115,6 +127,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 |---|---|---|---|---|
 | `chunkpoint@0.8` | 0.757 | 0.960 | 0.752 | 0.884 |
 | `sat-12l@0.3` | 0.632 | 0.836 | 0.522 | 0.000 |
+| `fine-chunker@0.2` | 0.490 | 0.687 | 0.359 | 0.000 |
 | `fine-chunker@0.3` | 0.383 | 0.604 | 0.337 | 0.000 |
 | `chonky` | 0.306 | 0.602 | 0.305 | 0.000 |
 | `semantic` | 0.223 | 0.331 | 0.249 | 0.000 |
@@ -127,6 +140,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 |---|---|---|
 | `chunkpoint@0.8` | 1069 | 38.4 |
 | `sat-12l@0.3` | 6493 | 103.5 |
+| `fine-chunker@0.2` | 14020 | 385.5 |
 | `fine-chunker@0.3` | 14165 | 415.2 |
 | `chonky` | 1061 | 96.7 |
 | `semantic` | 35 | 13.3 |
@@ -138,6 +152,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 | Method | R@1 (128) | R@5 (128) | R@10 (128) | R@1 (256) | R@5 (256) | R@10 (256) | R@1 (512) | R@5 (512) | R@10 (512) |
 |---|---|---|---|---|---|---|---|---|---|
 | `sat-12l@0.3` | 0.777 | 0.929 | 0.948 | 0.793 | 0.934 | 0.951 | 0.758 | 0.909 | 0.931 |
+| `fine-chunker@0.2` | 0.759 | 0.927 | 0.950 | 0.770 | 0.926 | 0.948 | 0.746 | 0.904 | 0.930 |
 | `fine-chunker@0.3` | 0.759 | 0.926 | 0.949 | 0.769 | 0.930 | 0.952 | 0.749 | 0.907 | 0.933 |
 | `chunkpoint@0.8` | 0.772 | 0.919 | 0.938 | 0.827 | 0.943 | 0.959 | 0.779 | 0.920 | 0.942 |
 | `gold` | 0.772 | 0.919 | 0.937 | 0.839 | 0.951 | 0.963 | 0.791 | 0.922 | 0.943 |
@@ -151,6 +166,7 @@ Recall counts a gold break as found by a predicted break of any level. Level F1 
 | Method | en | de | es | ar | zh |
 |---|---|---|---|---|---|
 | `sat-12l@0.3` | 0.961 | 0.942 | 0.945 | 0.899 | 0.923 |
+| `fine-chunker@0.2` | 0.955 | 0.928 | 0.933 | 0.897 | 0.916 |
 | `fine-chunker@0.3` | 0.966 | 0.934 | 0.934 | 0.892 | 0.923 |
 | `chunkpoint@0.8` | 0.966 | 0.951 | 0.950 | 0.910 | 0.937 |
 | `gold` | 0.967 | 0.959 | 0.964 | 0.913 | 0.950 |
@@ -186,9 +202,8 @@ lengths, it is only 1.2x on the CPU without VNNI. The int8 file is 172 MB, the f
 
 ## Limits
 
-- For `sat-12l` and `fine-chunker` the best validation threshold (0.3) was at the edge of
-  the grid that was tried. A run with a wider grid is pending; these two rows may still
-  move up a little.
+- With chunks of at most 128 tokens, `sat-12l` and `fine-chunker` have a better recall@5
+  than chunkpoint (0.929 and 0.927 against 0.919). chunkpoint is ahead at 256 and 512.
 - The test split comes from the same sources as the training data. The out-of-domain
   sets are there to check that the gains are not only a match with our own data.
 - The transcript set is made like one of the training augmentations (lowercase, no

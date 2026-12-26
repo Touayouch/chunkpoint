@@ -42,7 +42,7 @@ Break F1 with a tolerance of 3 tokens, mean over the 10 languages. Recall@5: ret
 |---|---|---|---|---|
 | **chunkpoint-small** | **0.825** | **0.736** | **0.943** | 38 |
 | SaT-12l (wtpsplit) | 0.675 | 0.646 | 0.934 | 104 |
-| fine-chunker | 0.456 | 0.405 | 0.930 | 415 |
+| fine-chunker | 0.478 | 0.431 | 0.926 | 386 |
 | Chonky mmBERT-small | 0.443 | 0.437 | 0.928 | 97 |
 | Semantic (Chonkie) | 0.319 | 0.277 | 0.926 | 13 |
 | Fixed, 256 tokens | 0.040 | 0.040 | 0.909 | 6 |
@@ -73,6 +73,7 @@ headings. 30% of the windows are altered: no punctuation or case, PDF-like noise
 
 - The test split comes from the same sources as the training data. The out-of-domain sets are the
   fairer comparison.
-- With chunks of at most 128 tokens, SaT-12l has a better recall@5 (0.929 against 0.919).
+- With chunks of at most 128 tokens, SaT-12l (0.929) and fine-chunker (0.927) have a better
+  recall@5 than chunkpoint-small (0.919).
 - Transcripts without punctuation and raw Markdown are the hardest inputs.
 - Languages outside the list were not tested. Topic breaks were not annotated by people.
