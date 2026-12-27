@@ -12,7 +12,9 @@ works on text without line breaks or punctuation: PDF extracts, web pages, speec
 - **Long context**: windows of 4,096 tokens, longer texts are read with overlapping windows.
 - **CPU or GPU**: PyTorch, or an int8 ONNX model of 172 MB.
 
-Work in progress: the model is not published yet.
+Model: [Hassan-touayouch/chunkpoint-small](https://huggingface.co/Hassan-touayouch/chunkpoint-small).
+The PyPI package is not released yet. Until then, install from GitHub:
+`pip install "chunkpoint @ git+https://github.com/Touayouch/chunkpoint"`.
 
 ## Install
 
