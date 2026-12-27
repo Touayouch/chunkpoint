@@ -33,6 +33,9 @@ With `transformers` alone, the model gives one label per token: `none`, `paragra
 ends after this token) or `section`. Remove line breaks from the input first, and cut where
 `1 - P(none)` is above 0.8, the threshold chosen on validation data.
 
+The ONNX files need `input_ids` and `attention_mask` padded to a multiple of 64 tokens. The library
+does this for you.
+
 ## Results
 
 Break F1 with a tolerance of 3 tokens, mean over the 10 languages. Recall@5: retrieval on XQuAD
