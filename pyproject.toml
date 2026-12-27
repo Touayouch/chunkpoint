@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "chunkpoint"
-version = "0.0.1"
+version = "1.0.0"
 description = "Multilingual semantic text chunking with a small token classification model."
 readme = "README.md"
 license = "Apache-2.0"
@@ -31,9 +31,10 @@ eval = ["pyarrow", "requests", "huggingface_hub", "transformers"]
 
 [project.urls]
 Repository = "https://github.com/Touayouch/chunkpoint"
+Model = "https://huggingface.co/Hassan-touayouch/chunkpoint-small"
 
 [tool.hatch.build.targets.sdist]
-include = ["src/chunkpoint", "tests/test_lib.py", "README.md", "LICENSE"]
+include = ["/src/chunkpoint", "/tests/test_lib.py", "/README.md", "/LICENSE"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/chunkpoint"]

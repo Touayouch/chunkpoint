@@ -13,8 +13,6 @@ works on text without line breaks or punctuation: PDF extracts, web pages, speec
 - **CPU or GPU**: PyTorch, or an int8 ONNX model of 172 MB.
 
 Model: [Hassan-touayouch/chunkpoint-small](https://huggingface.co/Hassan-touayouch/chunkpoint-small).
-The PyPI package is not released yet. Until then, install from GitHub:
-`pip install "chunkpoint @ git+https://github.com/Touayouch/chunkpoint"`.
 
 ## Install
 
@@ -94,7 +92,7 @@ chunks of at most 256 tokens.
 
 The test split comes from the same sources as the training data, so the out-of-domain column is
 the fairer one. With chunks of at most 128 tokens, SaT-12l (0.929) and fine-chunker (0.927) have a
-better recall@5 than chunkpoint (0.919). Method, per-language scores and scripts: [docs/benchmark.md](docs/benchmark.md).
+better recall@5 than chunkpoint (0.919). Method, per-language scores and scripts: [docs/benchmark.md](https://github.com/Touayouch/chunkpoint/blob/main/docs/benchmark.md).
 
 ## Limits
 
@@ -107,7 +105,7 @@ better recall@5 than chunkpoint (0.919). Method, per-language scores and scripts
 ## Training data
 
 Wikipedia (CC-BY-SA 3.0, GFDL), FineWeb-2 and FineWeb-Edu (ODC-By 1.0), 300,000 training
-windows. See [docs/dataset.md](docs/dataset.md). The dataset is not published because some web pages contain personal
+windows. See [docs/dataset.md](https://github.com/Touayouch/chunkpoint/blob/main/docs/dataset.md). The dataset is not published because some web pages contain personal
 data; the scripts in `data/` rebuild it. The model is fine-tuned from
 [mmBERT-small](https://huggingface.co/jhu-clsp/mmBERT-small) (MIT).
 
