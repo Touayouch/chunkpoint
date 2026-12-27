@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chunkpoint</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbfbf9, #16181b);
+  --panel: light-dark(#ffffff, #1e2125);
+  --ink: light-dark(#1b1d20, #e8e9ea);
+  --muted: light-dark(#5b6068, #a3a9b2);
+  --line: light-dark(#d9dbd6, #363b42);
+  --accent: light-dark(#0b6b57, #5fcfb3);
+  --on-accent: light-dark(#ffffff, #10211d);
+  --alt: light-dark(#e9f3ef, #20312d);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.55 system-ui, sans-serif;
+}
+main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; }
+h1 { margin: 0 0 4px; font-size: 1.75rem; }
+p { margin: 0 0 12px; max-width: 70ch; }
+a { color: var(--accent); }
+.muted, small { color: var(--muted); }
+.columns { display: grid; gap: 28px; margin-top: 24px; }
+@media (min-width: 860px) { .columns { grid-template-columns: 1fr 1fr; } }
+.columns > * { min-width: 0; }
+label, legend { font-weight: 600; }
+textarea {
+  display: block; width: 100%; height: 280px; margin: 6px 0 12px; padding: 12px; resize: vertical;
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px;
+}
+button {
+  font: inherit; cursor: pointer; padding: 8px 14px; color: inherit; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px;
+}
+button.main { color: var(--on-accent); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+fieldset { border: 0; margin: 0 0 14px; padding: 0; }
+fieldset label { font-weight: 400; margin-right: 16px; }
+.slider { display: grid; grid-template-columns: 1fr auto; margin-bottom: 14px; }
+.slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+input[type=radio] { accent-color: var(--accent); }
+output { font-variant-numeric: tabular-nums; }
+progress { width: 100%; accent-color: var(--accent); }
+#chunks { list-style: none; margin: 12px 0 0; padding: 0; }
+#chunks li {
+  padding: 10px 14px; border: 1px solid var(--line); border-bottom: 0; background: var(--panel);
+}
+#chunks li:nth-child(even) { background: var(--alt); }
+#chunks li:first-child { border-radius: 6px 6px 0 0; }
+#chunks li:last-child { border-bottom: 1px solid var(--line); border-radius: 0 0 6px 6px; }
+#chunks li:only-child { border-radius: 6px; }
+#chunks small { display: block; }
+#chunks div { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>chunkpoint</h1>
+  <p>Split a text where a paragraph or a topic ends. English, French, German, Spanish, Italian,
+    Portuguese, Dutch, Arabic, Chinese, Japanese.</p>
+  <p class="muted">The model runs in your browser and your text stays on your device. The first
+    split downloads about 210 MB.
+    <a href="https://huggingface.co/Hassan-touayouch/chunkpoint-small" target="_blank" rel="noopener">Model</a>,
+    <a href="https://github.com/Touayouch/chunkpoint" target="_blank" rel="noopener">code</a>,
+    <a href="https://pypi.org/project/chunkpoint/" target="_blank" rel="noopener">Python library</a>.</p>
+  <div class="columns">
+    <section>
+      <label for="text">Text</label>
+      <textarea id="text" dir="auto" maxlength="20000"></textarea>
+      <div class="row"><span class="muted">Examples:</span>
+        <button type="button" data-example="0">English</button>
+        <button type="button" data-example="1">French</button>
+        <button type="button" data-example="2">No punctuation</button>
+      </div>
+      <fieldset><legend>Cut at</legend>
+        <label><input type="radio" name="level" value="paragraph" checked> every break</label>
+        <label><input type="radio" name="level" value="section"> section or topic changes only</label>
+      </fieldset>
+      <div class="slider"><label for="max">Max tokens per chunk</label><output id="max-out"></output>
+        <input id="max" type="range" min="32" max="2048" step="32" value="512"></div>
+      <div class="slider"><label for="min">Min tokens per chunk</label><output id="min-out"></output>
+        <input id="min" type="range" min="0" max="256" step="8" value="0"></div>
+      <button id="split" class="main" type="button">Split</button>
+    </section>
+    <section aria-live="polite">
+      <strong id="status">No chunks yet</strong>
+      <div id="detail" class="muted">Press Split to load the model and cut the text.</div>
+      <progress id="progress" hidden aria-label="Download"></progress>
+      <ol id="chunks"></ol>
+    </section>
+  </div>
+</main>
+<script type="module">
+const EXAMPLES = [
+  "The first lighthouses were fires lit on hills. Later, towers were built to raise the flame and make it visible from further away. Sourdough bread needs no yeast from a packet. Flour and water are left to ferment for several days, and the mixture is fed every morning. Chess clocks appeared in tournaments in the nineteenth century. Before that, some games lasted more than ten hours.",
+  "Les abeilles communiquent en dansant. La direction de la danse indique où se trouvent les fleurs. Le budget de la commune a été voté lundi soir. Il prévoit la rénovation de l'école et de deux ponts. Pour réussir une pâte brisée, il faut du beurre froid et peu d'eau. On la laisse ensuite reposer une heure.",
+  "so today we talk about sleep most adults need between seven and nine hours and the first hours are the deepest now a word about the garden tomatoes should be planted after the last frost and watered at the base finally the train schedule changes on monday the first train leaves at six",
+];
+const $ = (id) => document.getElementById(id);
+const worker = new Worker("./worker.js", { type: "module" });
+const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
+let done = false;
+let busy = false;
+
+function show(status, detail = "") {
+  $("status").textContent = status;
+  $("detail").textContent = detail;
+}
+
+function options() {
+  const maxTokens = Number($("max").value);
+  const minTokens = Math.min(Number($("min").value), maxTokens);
+  $("max-out").textContent = maxTokens;
+  $("min-out").textContent = minTokens;
+  return { maxTokens, minTokens, level: document.querySelector("[name=level]:checked").value };
+}
+
+function split() {
+  // Line breaks are removed, as in the training data.
+  const text = $("text").value.replace(/\s*\n\s*/g, " ").trim();
+  if (!text) return show("No text", "Write or paste a text first.");
+  busy = $("split").disabled = true;
+  if (!done) show("Loading the model");
+  worker.postMessage({ text, options: options() });
+}
+
+function finish() {
+  busy = $("split").disabled = false;
+  $("progress").hidden = true;
+}
+
+worker.onmessage = ({ data }) => {
+  if (data.type === "progress") {
+    $("progress").hidden = false;
+    $("progress").max = data.total;
+    $("progress").value = data.received;
+    show("Downloading the model", `${Math.round(data.received / 1e6)} of ${Math.round(data.total / 1e6)} MB`);
+  } else if (data.type === "starting") {
+    $("progress").hidden = true;
+    show("Starting the model");
+  } else if (data.type === "running") {
+    show("Reading the text", data.parts > 1 ? `Part ${data.part} of ${data.parts}` : "");
+  } else if (data.type === "chunks") {
+    done = true;
+    const time = data.seconds ? `, read in ${data.seconds.toFixed(1)} s` : "";
+    show(plural(data.chunks.length, "chunk"), plural(data.tokens, "token") + time);
+    $("chunks").replaceChildren(...data.chunks.map((chunk, i) => {
+      const item = document.createElement("li");
+      const info = document.createElement("small");
+      const body = document.createElement("div");
+      info.textContent = `${i + 1} | ${plural(chunk.tokens, "token")}`;
+      body.dir = "auto";
+      body.textContent = chunk.text;
+      item.append(info, body);
+      return item;
+    }));
+    finish();
+  } else {
+    show("Something went wrong", `${data.message}. Press Split to try again.`);
+    finish();
+  }
+};
+worker.onerror = () => {
+  show("The demo could not start", "It needs a recent version of Chrome, Edge, Firefox or Safari.");
+  finish();
+};
+
+$("split").onclick = split;
+for (const button of document.querySelectorAll("[data-example]")) {
+  button.onclick = () => ($("text").value = EXAMPLES[button.dataset.example]);
+}
+for (const input of document.querySelectorAll("[type=range], [name=level]")) {
+  input.addEventListener("input", options);
+  input.addEventListener("change", () => done && !busy && split());
+}
+$("text").value = EXAMPLES[0];
+options();
+</script>
+</body>
+</html>

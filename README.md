@@ -13,6 +13,7 @@ works on text without line breaks or punctuation: PDF extracts, web pages, speec
 - **CPU or GPU**: PyTorch, or an int8 ONNX model of 172 MB.
 
 Model: [Hassan-touayouch/chunkpoint-small](https://huggingface.co/Hassan-touayouch/chunkpoint-small).
+Demo in the browser: [huggingface.co/spaces/Hassan-touayouch/chunkpoint](https://huggingface.co/spaces/Hassan-touayouch/chunkpoint).
 
 ## Install
 
