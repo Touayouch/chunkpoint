@@ -25,8 +25,17 @@ dependencies = [
 
 [project.optional-dependencies]
 onnx = ["onnxruntime>=1.22"]
+langchain = ["langchain-text-splitters>=0.3"]
+llama-index = ["llama-index-core>=0.12"]
 export = ["onnx>=1.16", "onnxruntime>=1.22"]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "onnx>=1.16", "onnxruntime>=1.22"]
+dev = [
+    "chunkpoint[langchain,llama-index]",
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "onnx>=1.16",
+    "onnxruntime>=1.22",
+]
 eval = ["pyarrow", "requests", "huggingface_hub", "transformers"]
 
 [project.urls]
@@ -34,7 +43,7 @@ Repository = "https://github.com/Touayouch/chunkpoint"
 Model = "https://huggingface.co/Hassan-touayouch/chunkpoint-small"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/chunkpoint", "/tests/test_lib.py", "/README.md", "/LICENSE"]
+include = ["/src/chunkpoint", "/tests/conftest.py", "/tests/test_lib.py", "/README.md", "/LICENSE"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/chunkpoint"]

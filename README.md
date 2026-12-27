@@ -74,6 +74,34 @@ It is 1.4x to 3.4x faster than PyTorch on inputs of 1,024 and 4,096 tokens. The 
 largest on long texts and on CPUs with VNNI instructions, and only 1.2x on a mix of lengths
 without them.
 
+## LangChain and LlamaIndex
+
+From version 1.1.0:
+
+```bash
+pip install "chunkpoint[langchain]"
+pip install "chunkpoint[llama-index]"
+```
+
+```python
+from langchain_core.documents import Document
+from chunkpoint.langchain import ChunkpointTextSplitter
+
+text_splitter = ChunkpointTextSplitter(max_tokens=512, add_start_index=True)
+docs = text_splitter.split_documents([Document(page_content=text)])
+```
+
+```python
+from llama_index.core import Document
+from chunkpoint.llama_index import ChunkpointNodeParser
+
+parser = ChunkpointNodeParser(max_tokens=512)
+nodes = parser.get_nodes_from_documents([Document(text=text)])
+```
+
+Both take the options above (`min_tokens`, `level`, `clean`, `backend`) and keep the metadata and
+the position of each chunk. The node parser also works in an `IngestionPipeline`.
+
 ## Benchmark
 
 Break F1 (a predicted break counts when it is within 3 tokens of a real one), mean over
