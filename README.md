@@ -138,6 +138,18 @@ windows. See [docs/dataset.md](https://github.com/Touayouch/chunkpoint/blob/main
 data; the scripts in `data/` rebuild it. The model is fine-tuned from
 [mmBERT-small](https://huggingface.co/jhu-clsp/mmBERT-small) (MIT).
 
+## Contributing
+
+Bug reports and pull requests are welcome. For a wrong or missing cut, open an issue with the
+text, its language and the options you used.
+
+```bash
+git clone https://github.com/Touayouch/chunkpoint
+cd chunkpoint
+pip install -e ".[dev,eval]"
+ruff check . && ruff format --check . && pytest
+```
+
 ## Citation
 
 ```bibtex
