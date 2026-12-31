@@ -29,7 +29,7 @@ SETS = ["test", "news", "transcript", "legal", "markdown", "speech", "speech_raw
 
 def load_set(name, data, sets_dir, per_lang):
     rows = defaultdict(list)
-    root = Path(data) if name in ("val", "test") else Path(sets_dir)
+    root = Path(data) if name in ("val", "val_markdown", "test") else Path(sets_dir)
     paths = sorted(Path(root, name).glob("*.parquet"))
     for path in paths:
         for r in pq.read_table(path, columns=["lang", "text", "cut_pos", "cut_level"]).to_pylist():

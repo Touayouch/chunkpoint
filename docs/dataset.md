@@ -121,3 +121,23 @@ after packing. Training truncates them.
 - `python -m data.stats <root>`: per language and split table.
 - `python -m data.show <root> --lang fr --n 5`: windows with breaks marked as `¶`
   (paragraph) and `§§` (section).
+
+## Passages shared with the test split
+
+No document appears in two splits, but different pages can share text such as notices and
+templates. Over 300 test windows, 2.0% (en) and 1.6% (nl) of the sampled 90-character passages
+also occur in the training split. The other languages were not measured.
+
+## Mix for the next model
+
+`python -m data.extra` builds a smaller set to continue training from chunkpoint-small. Windows:
+
+| Type | Windows | Source |
+|---|---|---|
+| original | 30,000 | the training split above |
+| markdown | 6,125 | Kubernetes and React documentation (CC-BY 4.0), all languages but nl |
+| asr | 12,000 | other windows of the training split, lowercased, no punctuation |
+| talk | 8,000 | new Wikipedia articles without their headings, 70% of them also as `asr` |
+
+Pages left in English in a translated documentation are dropped. A page and its translations
+are always in the same split; 622 Markdown windows are kept for validation.
