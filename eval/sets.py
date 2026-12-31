@@ -7,6 +7,8 @@ Sets:
 - transcript: the news windows, lowercased and without punctuation.
 - legal: EU legal acts from EUR-Lex-Sum (CC-BY 4.0), EU languages only.
 - markdown: MDN Web Docs pages (CC-BY-SA 2.5), markup kept, line breaks removed.
+- speech: Whisper transcripts of YouTube videos with their chapters as sections, from YTSeg
+  (CC-BY 4.0), English only. speech_raw: the same, lowercased and without punctuation.
 
 Sources are pinned to fixed revisions, so the sets can be rebuilt exactly.
 """
@@ -15,7 +17,7 @@ import argparse
 import json
 import math
 import random
-import re
+from collections import Counter
 from pathlib import Path
 
 import pyarrow as pa
@@ -25,6 +27,7 @@ from huggingface_hub import hf_hub_download
 from transformers import AutoTokenizer
 
 from data.augment import asr
+from data.markdown import markdown_blocks
 from data.segment import NO_SPACE_LANGS, segment
 from data.windows import Packer, Unit, doc_units, render
 
@@ -49,7 +52,9 @@ MDN = {
     "pt": ("mdn/translated-content", "fd6e6c748f9aa153dc43f74edfd9c0b51bb9b06f", "pt-br"),
     "zh": ("mdn/translated-content", "fd6e6c748f9aa153dc43f74edfd9c0b51bb9b06f", "zh-cn"),
 }
-SETS = ["news", "transcript", "legal", "markdown"]
+YTSEG = ("retkowski/ytseg-cc-by", "282b0a039e82ed78f85adc1f99a94f87e1d47a97")
+SETS = ["news", "transcript", "legal", "markdown", "speech", "speech_raw"]
+RAW = {"transcript": "news", "speech_raw": "speech"}
 
 
 def news_docs(lang, rng):
@@ -82,38 +87,6 @@ def legal_docs(lang, rng):
             yield f"eurlex:{lang}:{r['celex_id']}", blocks
 
 
-MACRO_LINE = re.compile(r"^\{\{[^{}]*\}\}$")
-MACRO = re.compile(r"\{\{\s*\w+\(\s*\"([^\"]*)\"[^{}]*\)\s*\}\}|\{\{[^{}]*\}\}")
-
-
-def markdown_blocks(text):
-    """Split a Markdown page into (text, is_heading) blocks on blank lines.
-
-    Front matter and macro-only lines are removed. Fenced code stays in one block.
-    Line breaks inside a block become spaces.
-    """
-    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
-    blocks, cur, fence = [], [], False
-
-    def close():
-        body = re.sub(r"\s+", " ", MACRO.sub(lambda m: m.group(1) or "", " ".join(cur))).strip()
-        if len(body) >= 3:
-            blocks.append((body, body.startswith("#")))
-        cur.clear()
-
-    for line in text.split("\n"):
-        if line.lstrip().startswith("```"):
-            fence = not fence
-        if not fence and not line.strip():
-            close()
-        elif not MACRO_LINE.match(line.strip()):
-            cur.append(line)
-            if not fence and line.startswith("#"):
-                close()
-    close()
-    return blocks
-
-
 def mdn_docs(lang, rng):
     if lang not in MDN:
         return
@@ -137,7 +110,49 @@ def mdn_docs(lang, rng):
 SOURCES = {"news": news_docs, "legal": legal_docs, "markdown": mdn_docs}
 
 
+def speech_rows(tok, n, args, per_channel=40):
+    """One window per video: its first max_tokens tokens, cut at a sentence end."""
+    path = hf_hub_download(
+        YTSEG[0],
+        "data/partitions/yt_seg.train.parquet",
+        repo_type="dataset",
+        revision=YTSEG[1],
+    )
+    videos = pq.read_table(
+        path, columns=["text_wl", "target_binary_wl", "channel_id", "video_id"]
+    ).to_pylist()
+    random.Random(args.seed).shuffle(videos)
+    rows, seen = [], Counter()
+    for v in videos:
+        starts = v["target_binary_wl"].removeprefix("|=")
+        units, size = [], 0
+        for text, start in zip(v["text_wl"], starts, strict=True):
+            size += len(tok(text, add_special_tokens=False)["input_ids"])
+            if size > args.max_tokens - 8:
+                break
+            units.append(Unit(text.strip(), 2 if start == "1" else 0))
+        text, cut_pos, cut_level = render(units)
+        if not cut_pos or len(rows) >= n or seen[v["channel_id"]] >= per_channel:
+            continue
+        seen[v["channel_id"]] += 1
+        rows.append(
+            {
+                "id": f"speech-en-{len(rows):05d}",
+                "lang": "en",
+                "set": "speech",
+                "text": text,
+                "cut_pos": cut_pos,
+                "cut_level": cut_level,
+                "n_tokens": len(tok(text)["input_ids"]),
+                "docs": [f"ytseg:{v['video_id']}"],
+            }
+        )
+    return rows
+
+
 def build(name, lang, tok, n, args):
+    if name == "speech":
+        return speech_rows(tok, n, args) if lang == "en" else []
     rng = random.Random(f"{args.seed}-{name}-{lang}")
     lo, hi = math.log(args.min_tokens), math.log(args.max_tokens)
     packer = Packer(lambda: int(math.exp(rng.uniform(lo, hi))) - 8)
@@ -180,7 +195,7 @@ def build(name, lang, tok, n, args):
     return rows
 
 
-def transcript(rows, lang):
+def transcript(rows, lang, name="transcript"):
     """Lowercase and strip punctuation, keeping the gold cuts aligned."""
     out = []
     for r in rows:
@@ -193,8 +208,8 @@ def transcript(rows, lang):
         out.append(
             {
                 **r,
-                "id": r["id"].replace("news", "transcript"),
-                "set": "transcript",
+                "id": r["id"].replace(r["set"], name),
+                "set": name,
                 "text": text,
                 "cut_pos": cut_pos,
                 "cut_level": cut_level,
@@ -218,15 +233,12 @@ def main():
 
     tok = AutoTokenizer.from_pretrained(args.tokenizer)
     for lang in args.langs:
-        news = None
+        built = {}
         for name in args.sets:
-            if name == "transcript":
-                news = news if news is not None else build("news", lang, tok, args.per_lang, args)
-                rows = transcript(news, lang)
-            else:
-                rows = build(name, lang, tok, args.per_lang, args)
-                if name == "news":
-                    news = rows
+            source = RAW.get(name, name)
+            if source not in built:
+                built[source] = build(source, lang, tok, args.per_lang, args)
+            rows = transcript(built[source], lang, name) if name in RAW else built[source]
             if not rows:
                 continue
             path = Path(args.out, name, f"{lang}.parquet")

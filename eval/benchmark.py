@@ -24,7 +24,7 @@ from eval.segeval import pk_wd
 from train.metrics import match
 
 LANGS = ["en", "fr", "de", "es", "it", "pt", "nl", "ar", "zh", "ja"]
-SETS = ["test", "news", "transcript", "legal", "markdown"]
+SETS = ["test", "news", "transcript", "legal", "markdown", "speech", "speech_raw"]
 
 
 def load_set(name, data, sets_dir, per_lang):

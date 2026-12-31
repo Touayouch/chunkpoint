@@ -1,8 +1,8 @@
+from data.markdown import markdown_blocks
 from eval.benchmark import Scores, clean
 from eval.methods import align_cuts, chunks_to_cuts, window_starts
 from eval.rag import pack
 from eval.segeval import pk_wd
-from eval.sets import markdown_blocks
 
 
 def test_pk_wd_perfect_and_empty():
