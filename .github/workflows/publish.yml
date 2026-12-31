@@ -17,7 +17,7 @@ jobs:
           grep -qx "version = \"${GITHUB_REF_NAME#v}\"" pyproject.toml
           grep -qx "__version__ = \"${GITHUB_REF_NAME#v}\"" src/chunkpoint/__init__.py
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev,eval]" build twine
+      - run: pip install -e ".[dev,eval,data]" build twine
       - run: pytest
       - run: python -m build
       - run: twine check --strict dist/*

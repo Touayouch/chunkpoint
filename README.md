@@ -146,7 +146,7 @@ text, its language and the options you used.
 ```bash
 git clone https://github.com/Touayouch/chunkpoint
 cd chunkpoint
-pip install -e ".[dev,eval]"
+pip install -e ".[dev,eval,data]"
 ruff check . && ruff format --check . && pytest
 ```
 
